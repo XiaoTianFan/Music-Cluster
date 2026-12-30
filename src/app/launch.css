@@ -605,8 +605,15 @@
   margin-left: 16px;
   color: #b9c8d7;
 }
+/* Anchor the shared link to the poster. At most 83% of the short
+   viewport is video. Leave room for its 44px playback and MP4 row. */
+.launch #film {
+  scroll-margin-top: 6px;
+  scroll-margin-top: clamp(6px, 8.5svh - 22px, 28px);
+}
 .launch .movie {
   position: relative;
+  width: min(100%, 147.55vh);
   width: min(100%, 147.55svh);
   margin: 0 auto;
   aspect-ratio: 16/9;
@@ -640,6 +647,7 @@
 }
 @media (orientation: portrait) {
   .launch .movie {
+    width: min(100%, 44vh);
     width: min(100%, 44svh);
     aspect-ratio: 9/16;
   }
