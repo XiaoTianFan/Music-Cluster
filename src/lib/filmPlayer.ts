@@ -1,5 +1,7 @@
 import type Hls from "hls.js";
+import { DecodeLimit } from "./filmQuality";
 import {
+  adaptiveStart,
   capabilities,
   filmSources,
   type FilmSource,
@@ -55,6 +57,8 @@ export class FilmSession {
   private started = false;
   private attached = false;
   private closed = false;
+  private readonly decoder = new DecodeLimit();
+  private hints: HTMLLinkElement[] = [];
 
   constructor(
     private readonly video: HTMLVideoElement,
@@ -84,6 +88,7 @@ export class FilmSession {
       this.restoreTime = false;
     },
     seeking: () => {
+      this.decoder.reset();
       if (this.attached && !this.restoreTime)
         this.position = this.video.currentTime;
       // A real seek changes the target and may require a fresh buffer.
@@ -213,26 +218,41 @@ export class FilmSession {
     }
   }
 
+  private removeHints() {
+    for (const hint of this.hints) hint.remove();
+    this.hints.length = 0;
+  }
+
   private adapt(Engine: Engine | null, url: string, token: number) {
     if (token !== this.generation || this.closed) return;
     if (!Engine?.isSupported()) return this.fallback();
     try {
+      // At contact, start the first small segment alongside the playlists.
+      // Avoid making a high-latency connection wait for three round trips.
+      const start = adaptiveStart(url, navigator.vendor);
+      for (const href of start.preload) {
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "fetch";
+        link.crossOrigin = "anonymous";
+        link.href = href;
+        document.head.appendChild(link);
+        this.hints.push(link);
+      }
       const hls = new Engine({
-        // hls.js sorts by bandwidth. Start the standard stream at 360p
-        // and the metered or macroblock-aligned streams at their floor.
-        startLevel: url.endsWith("/master.m3u8") ? 1 : 0,
+        startLevel: start.level,
         testBandwidth: false,
         lowLatencyMode: false,
         capLevelToPlayerSize: true,
-        capLevelOnFPSDrop: true,
-        fpsDroppedMonitoringPeriod: 3500,
-        fpsDroppedMonitoringThreshold: 0.12,
-        abrEwmaFastVoD: 1.2,
-        abrEwmaSlowVoD: 4,
+        // The built-in FPS restriction lasts for the whole manifest. Use
+        // a reversible limit on future requests instead of flushing frames.
+        capLevelOnFPSDrop: false,
+        abrEwmaFastVoD: 0.65,
+        abrEwmaSlowVoD: 1.5,
         abrBandWidthFactor: 0.85,
         abrBandWidthUpFactor: 0.68,
-        maxBufferLength: 8,
-        maxMaxBufferLength: 11,
+        maxBufferLength: 6,
+        maxMaxBufferLength: 7,
         backBufferLength: 18,
         // Already fragmented MP4. There is no MPEG-TS work to offload.
         enableWorker: false,
@@ -258,9 +278,20 @@ export class FilmSession {
         )
           return;
         failedRequests = 0;
-        if (frag.level <= 1 && frag.end - this.video.currentTime < 1.8) {
+        this.removeHints();
+        const v = this.video;
+        const limit = this.decoder.measure(
+          hls.currentLevel,
+          !v.paused && !v.seeking ? v.getVideoPlaybackQuality?.() : undefined,
+        );
+        if (frag.level <= 1 && frag.end - v.currentTime < 2.5) {
           const { start, end } = frag.stats.loading;
-          hls.nextAutoLevel = end - start > 800 ? 0 : frag.level;
+          hls.nextAutoLevel = Math.min(
+            limit,
+            end - start > 800 ? 0 : frag.level,
+          );
+        } else if (limit < Infinity && hls.nextAutoLevel > limit) {
+          hls.nextAutoLevel = limit;
         }
       });
       hls.on(Engine.Events.ERROR, (_, data) => {
@@ -295,6 +326,7 @@ export class FilmSession {
     this.started = false;
     this.generation++;
     this.cancelWait();
+    this.removeHints();
     const previous = this.hls;
     this.hls = null;
     previous?.destroy();

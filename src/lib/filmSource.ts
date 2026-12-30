@@ -14,6 +14,21 @@ export type Capabilities = {
 export const streamRoot = "/launch/stream/v1";
 export const masterRoot = "/launch/masters/v1";
 
+export function adaptiveStart(url: string, vendor: string) {
+  const standard = url.endsWith("/master.m3u8");
+  const level = standard ? 1 : 0; // hls.js sorts by bandwidth.
+  // Chromium reuses these same-origin hints for hls.js XHRs. WebKit can
+  // issue duplicate transfers. Never speculate on a native HLS selection.
+  const preload: string[] = [];
+  if (vendor === "Google Inc." && (standard || url.endsWith("/save.m3u8"))) {
+    const tier = standard ? 360 : 270;
+    const base = url.slice(0, url.lastIndexOf("/")) + "/" + tier + "/";
+    for (const file of ["index.m3u8", "init.mp4", "00.m4s"])
+      preload.push(base + file);
+  }
+  return { level, preload };
+}
+
 export function capabilities(video: HTMLVideoElement): Capabilities {
   const can = (type: string) => !!video.canPlayType(type);
   const avc = 'video/mp4; codecs="avc1.42c01e, mp4a.40.2"';
