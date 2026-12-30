@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { decoderLimit, filmTier } from '../src/lib/filmSource';
+import { filmSources, streamRoot, type Capabilities } from '../src/lib/filmSource';
 import { siteMetadata } from '../src/lib/siteMetadata';
 import { parseAnnTrainedModelImportPayload } from '../src/lib/annTrainedModelExport';
 import { parseAnnSetupImportPayload } from '../src/lib/annSetupExport';
 
 test('Landing chart styles cannot reposition Plotly marks after a studio link is followed', () => {
-  // The App Router may keep this sheet active when a visitor follows Open Cluster.
+  // The App Router may keep this sheet active when a visitor follows Open studio.
   // A bare .point transform overrides SVG's per-song translate() attribute.
   const rules = readFileSync('src/app/launch.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(rules, /(?:^|[{},])\s*\.(?:point|trace|scatter|axis|range)\b/);
@@ -98,50 +98,84 @@ test('Each film starts with an MP4 index before its first media packet', () => {
   }
 });
 
-test('Launch player uses a conservative file for uncertain, slow or metered connections', () => {
-  const fastImage = { transferSize: 350000, requestStart: 20, responseEnd: 270 };
-  const slowImage = { ...fastImage, responseEnd: 2220 };
-  assert.equal(filmTier('standard'), 'lite');
-  assert.equal(filmTier('standard', { downlink: 1.5 }), 'lite');
-  assert.equal(filmTier('standard', { downlink: 14 }), 'standard');
-  assert.equal(filmTier('standard', { downlink: 14 }, [slowImage]), 'lite');
-  assert.equal(filmTier('standard', undefined, [fastImage]), 'standard');
-  assert.equal(filmTier('standard', { saveData: true }, [fastImage]), 'lite');
-  assert.equal(filmTier('standard', { effectiveType: '3g' }, [fastImage]), 'lite');
-  assert.equal(filmTier('standard', undefined, [{ ...fastImage, transferSize: 0 }]), 'lite');
-  assert.equal(filmTier('standard', undefined, [{ ...fastImage, requestStart: 0 }]), 'lite');
-  assert.equal(filmTier('standard', undefined, [{ ...fastImage, responseEnd: 20 }]), 'lite');
-  assert.equal(filmTier('standard', undefined, [slowImage, fastImage]), 'lite');
+const caps: Capabilities = {
+  native: true, preferNative: false, mse: true, mp4: true, webm: true, saveData: false,
+};
+
+test('Apple HLS stays native even with MediaSource, and data saving caps both engines at 360p', () => {
+  for (const layout of ['portrait', 'landscape'] as const) {
+    const base = streamRoot + '/' + layout;
+    for (const mse of [true, false]) {
+      const safari = filmSources(layout, { ...caps, mse, preferNative: true });
+      assert.deepEqual(safari[0], { mode: 'native', url: base + '/master.m3u8' });
+      assert.deepEqual(safari[1], { mode: 'mp4', url: base + '/start.mp4' });
+    }
+    const standard = filmSources(layout, caps);
+    assert.deepEqual(standard[0], { mode: 'adaptive', url: base + '/master.m3u8' });
+    for (const preferNative of [true, false]) {
+      const metered = filmSources(layout, { ...caps, preferNative, saveData: true });
+      assert.equal(metered[0].url, base + '/save.m3u8');
+      assert.equal(metered[0].mode, preferNative ? 'native' : 'adaptive');
+    }
+    assert.ok(standard.every(s => s.url.includes(layout) && !s.url.includes('masters/')));
+  }
 });
 
-test('First-screen play can use the aggregate throughput of previously loaded assets', () => {
-  const early = { transferSize: 55000, requestStart: 10, responseEnd: 100 };
-  const late = { transferSize: 55000, requestStart: 20, responseEnd: 110 };
-  assert.equal(filmTier('standard', undefined, [early]), 'lite');
-  assert.equal(filmTier('standard', undefined, [late, early]), 'standard');
-  assert.equal(filmTier('balanced', undefined, [early, late]), 'balanced');
-  assert.equal(filmTier('standard', undefined, [early, { ...late, responseEnd: 205 }]), 'balanced');
-  assert.equal(filmTier('standard', undefined, [early, { ...late, responseEnd: 250 }]), 'lite');
-  assert.equal(filmTier('standard', { effectiveType: '3g' }, [early, late]), 'lite');
-  assert.equal(filmTier('standard', { downlink: 14 }, [{ ...early, responseEnd: 300 }, { ...late, responseEnd: 440 }]), 'lite');
+test('Progressive fallback can run without MediaSource, AVC, or reliable capability reporting', () => {
+  const basic = { ...caps, native: false, mse: false };
+  assert.deepEqual(filmSources('portrait', basic).map(s => s.mode), ['mp4', 'webm', 'mp4']);
+  assert.deepEqual(filmSources('landscape', { ...basic, mp4: false }).map(s => s.mode), ['webm', 'mp4', 'mp4']);
+  assert.deepEqual(filmSources('portrait', { ...basic, webm: false, mp4: false }), [
+    { mode: 'mp4', url: streamRoot + '/portrait/start.mp4' },
+    { mode: 'mp4', url: '/launch/lite-portrait.mp4' },
+  ]);
 });
 
-test('The film stays within the decoder limit even on a fast connection', () => {
-  const smooth = { supported: true, smooth: true, powerEfficient: true };
-  const soft = { ...smooth, powerEfficient: false };
-  const choppy = { ...soft, smooth: false };
-  assert.equal(decoderLimit(smooth, smooth), 'standard');
-  assert.equal(decoderLimit(soft, soft), 'balanced');
-  assert.equal(decoderLimit(choppy, smooth), 'balanced');
-  assert.equal(decoderLimit(), 'balanced');
-  assert.equal(decoderLimit(choppy, choppy), 'lite');
-  assert.equal(decoderLimit(undefined, { ...smooth, supported: false }), 'lite');
-  assert.equal(filmTier('standard', { downlink: 4.49 }), 'lite');
-  assert.equal(filmTier('standard', { downlink: 4.5 }), 'balanced');
-  assert.equal(filmTier('standard', { downlink: 7.99 }), 'balanced');
-  assert.equal(filmTier('standard', { downlink: 8 }), 'standard');
-  assert.equal(filmTier('balanced', { downlink: 50 }), 'balanced');
-  assert.equal(filmTier('lite', { downlink: 50 }), 'lite');
+test('All HLS levels share 48 independent one-second boundaries, measured bandwidths and the same composition', () => {
+  for (const layout of ['landscape', 'portrait']) {
+    const root = 'public' + streamRoot + '/' + layout + '/';
+    const master = readFileSync(root + 'master.m3u8', 'utf8');
+    const save = readFileSync(root + 'save.m3u8', 'utf8');
+    const levels = [360, 270, 540, 720, 1080];
+    assert.deepEqual(save.match(/^\d+\/index.m3u8/gm), ['270/index.m3u8', '360/index.m3u8']);
+    for (const line of save.trim().split('\n')) assert.ok(master.includes(line));
+    assert.deepEqual(master.match(/^\d+\/index.m3u8/gm), levels.map(n => n + '/index.m3u8'));
+    for (const short of levels) {
+      const tier = root + short + '/';
+      const listing = readFileSync(tier + 'index.m3u8', 'utf8').trim();
+      assert.ok(listing.includes('#EXT-X-INDEPENDENT-SEGMENTS'));
+      assert.ok(listing.includes('#EXT-X-MAP:URI="init.mp4"'));
+      assert.ok(listing.includes('#EXT-X-PLAYLIST-TYPE:VOD'));
+      assert.ok(listing.endsWith('#EXT-X-ENDLIST'));
+      const refs = listing.match(/^#EXTINF:1\.000000,\r?\n\d\d\.m4s/gm);
+      assert.equal(refs?.length, 48);
+      const init = readFileSync(tier + 'init.mp4');
+      const avc = init.indexOf('avcC') + 5;
+      assert.ok(avc > 5 && init.includes('mp4a'));
+      const sizes = Array.from({length: 48}, (_, n) => {
+        const name = String(n).padStart(2, '0') + '.m4s';
+        assert.ok(refs?.[n].endsWith(name));
+        const part = readFileSync(tier + name);
+        assert.ok(part.includes('moof') && part.includes('mdat'));
+        return part.byteLength;
+      });
+      const peak = Math.ceil(Math.max(...sizes) * 8 / 1000) * 1000;
+      const mean = Math.ceil(sizes.reduce((sum, size) => sum + size, 0) * 8 / 48);
+      const dimensions = [short * 16 / 9,short];
+      if (layout === 'portrait') dimensions.reverse();
+      const description = 'BANDWIDTH=' + peak + ',AVERAGE-BANDWIDTH=' + mean +
+        ',RESOLUTION=' + dimensions.join('x') + ',FRAME-RATE=30.000,CODECS="avc1.' +
+        init.toString('hex',avc,avc+3) + ',mp4a.40.2"';
+      assert.ok(master.includes(description));
+      if (short <= 360) assert.ok(init.byteLength + sizes[0] < 102400);
+    }
+    const mp4 = readFileSync(root + 'start.mp4');
+    assert.ok(mp4.indexOf('moov') > 0 && mp4.indexOf('moov') < mp4.indexOf('mdat'));
+    assert.ok(mp4.byteLength < 3500000);
+    const webm = readFileSync(root + 'compat.webm');
+    assert.equal(webm.readUInt32BE(), 0x1a45dfa3);
+    assert.ok(webm.includes('V_VP9') && webm.includes('A_OPUS'));
+  }
 });
 
 test('Caption starts and ends are shared by both languages and layouts without ambiguous boundaries', () => {

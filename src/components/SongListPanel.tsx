@@ -201,7 +201,7 @@ const SongListPanel: React.FC<SongListPanelProps> = ({
 
   // Prepare props for BasePanel
   const panelClassName = `
-    flex h-[85vh] flex-col md:h-full md:min-h-0
+    flex flex-col h-full min-h-0
     transition-colors duration-200 
     ${isDraggingOver ? 'bg-blue-900/30 border-blue-300' : ''} 
     ${className || ''}
@@ -259,14 +259,17 @@ const SongListPanel: React.FC<SongListPanelProps> = ({
                     >
                         {/* Content Container (In Flow - Checkbox and Text only) */}
                         <div className="flex items-center min-w-0 w-full"> 
-                            <input 
-                                type="checkbox" 
+                            <label className="songCheck">
+                              <input
+                                type="checkbox"
+                                aria-label={`Include ${song.name}`}
                                 checked={activeSongIds.has(song.id)}
                                 onChange={() => onToggleSongActive(song.id)}
                                 disabled={isProcessing} 
                                 className="mr-2 flex-shrink-0 accent-cyan-500 cursor-pointer disabled:cursor-not-allowed"
                                 title={activeSongIds.has(song.id) ? "Exclude from processing" : "Include in processing"}
-                            />
+                              />
+                            </label>
                             {/* Text now takes all available space in the flow */}
                             <div title={song.name} className="truncate flex-grow min-w-0"> 
                                 {/* Conditionally Render Marquee or Static Text */}

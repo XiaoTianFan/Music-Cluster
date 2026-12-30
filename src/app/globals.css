@@ -1,5 +1,71 @@
 @import "tailwindcss";
 
+/* The shared studio canvas stays wide enough to show the plot alongside its
+   controls. Short displays can scroll vertically to reach the footer. */
+@media (max-width: 1080px), (max-height: 630px) {
+  [data-studio-canvas] > :is([data-cluster-shell], [data-ann-shell]) {
+    padding: 8px 6px 0;
+  }
+  [data-cluster-header],
+  [data-ann-header] {
+    height: 56px;
+    margin-bottom: 6px;
+  }
+  [data-cluster-content] > .grid {
+    grid-template-columns: clamp(205px, 24%, 320px) minmax(0, 1fr) clamp(240px, 29%, 384px);
+    grid-template-rows: minmax(0, 1fr) clamp(96px, 20%, 180px);
+  }
+  [data-ann-content] > .grid {
+    grid-template-columns: minmax(0, 1fr) max(25%, 260px);
+  }
+  [data-cluster-content] > .grid > * {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+  [data-cluster-content] .row-span-2:first-child button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 760px) {
+  [data-cluster-header] h1,
+  [data-ann-header] h1 {
+    font-size: 16px;
+    padding-inline: 8px;
+  }
+  [data-cluster-content] h2 {
+    font-size: 15px;
+  }
+  [data-cluster-content] .row-span-2:first-child button {
+    padding-inline: 5px;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  [data-cluster-content] .row-span-2:first-child li {
+    max-height: none;
+    min-height: 42px;
+    padding: 2px 4px;
+    font-size: 14px;
+  }
+  [data-cluster-content] .songCheck {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+  }
+  [data-cluster-content] .songCheck input {
+    margin: 0;
+    width: 20px;
+    height: 20px;
+  }
+  [data-studio-canvas] button[data-checked],
+  [data-cluster-content] .row-span-2 > div button:not(.absolute),
+  [data-ann-content] [role="tab"] {
+    min-height: 36px;
+  }
+}
+
 :root {
   /* === Defaults (Now Dark Theme) === */
   /* Core Backgrounds */

@@ -42,7 +42,7 @@ const VisualizationPanel = dynamic(
 
       return (
         <div
-          className="col-span-2 row-span-1 flex items-center justify-center p-4 text-[var(--text-secondary)]"
+          className="col-span-1 row-span-1 min-h-0 min-w-0 flex items-center justify-center p-4 text-[var(--text-secondary)]"
           data-augmented-ui="tl-clip tr-clip br-clip bl-clip border"
           style={panelStyle}
         >
@@ -2648,7 +2648,7 @@ export default function DashboardPage() {
 
   return (
     <main
-      className="flex min-h-screen flex-col p-4 bg-gray-950/30 bg-blur-md text-gray-100 font-[family-name:var(--font-geist-mono)] hide-scrollbar md:h-full md:min-h-0 md:overflow-hidden md:pb-0"
+      className="flex flex-col p-4 bg-gray-950/30 bg-blur-md text-gray-100 font-[family-name:var(--font-geist-mono)] hide-scrollbar h-full min-h-0 overflow-hidden pb-0"
       data-cluster-shell
     >
        {/* Hidden File Input */}
@@ -2664,6 +2664,7 @@ export default function DashboardPage() {
 
       {/* Header/Top Controls Placeholder */}
       <div
+        data-cluster-header
         className="mb-4 flex h-16 w-full flex-shrink-0 items-center justify-between p-2"
         data-augmented-ui="bl-clip-y tr-clip-y border inlay"
         style={{'--aug-border-bg': 'var(--foreground)',

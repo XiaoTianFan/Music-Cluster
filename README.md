@@ -5,7 +5,7 @@ Music Cluster has two interactive studios for exploring music information retrie
 | Route | Purpose |
 |---|---|
 | `/` | Launch page. Try the 25-track demo at `/#demo`, choose a studio at `/#studios` or play the film at `/#film`. |
-| `/cluster` | Original desktop clustering workspace. Select features, process, reduce and step through K-means. |
+| `/cluster` | Default clustering workspace. Select features, process, reduce and step through K-means. |
 | `/ann` | Neural Network Studio. The existing URL and setup storage key are unchanged. |
 
 To try the film's model on an unfamiliar song, expand **Repeat the film’s studio runs** at `/#studios`. Download the model and the 16-second score excerpt. In a fresh Neural Network Studio session use **Import Trained Model**, choose `flight-sample.wav` in **Uploaded Audio Inference**, then click **Infer Uploaded Audio**. The WAV is a mono extract from seconds 16–32 of the original launch score. It is separate from the 25-song dataset and is fetched only on request. The displayed confidence is the score for one predicted class. The model uses tempo alone.
@@ -16,9 +16,30 @@ The landing page uses Geist Sans and Mono. Its interactive map has 25 selectable
 
 The studio links follow the selected song through two independent recorded runs. Click a point in the scatter plot to inspect its song. When two observations overlap, a second click reaches the other song. You can also focus the plot and use the arrow keys, Home and End. The scatter plot uses 25 measured PCA positions and the fifth assignment from one three-center K-means run in `src/lib/studioRun.json`. Its group sizes are 5, 12 and 8. A fresh initialization can differ. The network shows the output of the example model. During the static build, `src/lib/studioProbe.ts` evaluates the exported 1–8–2 ReLU weights on the saved input for each song ID. Its hidden-unit fill uses a saturating scale of activation / (1 + activation). The scores refer to the selected song only. Eight songs provided training labels and two were held out for validation. Fifteen were unlabeled. These two saved runs stay fixed while the visitor moves between songs or adjusts k in the separate live tempo demo. When updating the cache, regenerate `studioRun.json` and the example files together and run `npm test`. The launch page never imports labels or changes either workspace.
 
-The native player loads one H.264/AAC MP4 on an explicit play gesture. Both orientations, their three resolutions, posters, English and Simplified Chinese captions, sample setup and exported example model live in `public/launch`. Choose an orientation with the device before starting. An in-progress film retains its framing and URL when you rotate the device. Both download links always offer the full 1080p files.
+### Open a studio
 
-On a first tap, the client estimates speed using existing same-origin resource timings or a connection hint. It makes no test download. Data saver, 2G/3G, unknown or slow connections, explicit retries and a reported inability to play 720p smoothly select 540p. At 4.5 Mbps or faster the player can use 720p. At 8 Mbps or faster it can use 1080p if the browser reports smooth, power-efficient support for that exact profile. Capability checks run before the click. They never block a play gesture, leave the page or enter storage. Keep the files aligned, rebuild the site after replacing them and retain HTTP byte range support.
+**Open studio** in the hero goes to Cluster Studio. The two workspace links open their respective routes. Both studios use the same landscape layout on desktop and mobile. In portrait the controls are disabled and the page explains how to rotate. A direct portrait visit waits to mount the studio. Rotating during a session hides the existing workspace and pauses its audio. Rotating back reveals that same session. Leaving the studio is a separate action, so export any work you want to keep. The landing page, track map, tempo demo and launch film work in either orientation.
+
+### Launch film
+
+Choose the framing by rotating before tapping **Watch film** or **Play film**. That composition and the matching English and Simplified Chinese captions stay together through seeks, rotation and replay. A single native video element owns the clock and controls. The page does not request a media stream or a master until a visitor asks to play or download.
+
+- Safari receives the HLS playlist on the original tap. Its media stack controls adaptive playback. On browsers with MediaSource and AVC support, the player warms [hls.js light](public/launch/hls-license.txt) and starts at 360p. The adaptive playlist has 270, 360, 540, 720 and 1080 pixels on the short edge, with 30 frames per second and stereo AAC audio at 48 kHz. The files have one-second independently decodable segments. A browser reporting Save-Data starts at 270p and can rise to 360p.
+- If inline audio is denied, the player retries muted and offers **Turn sound on**. A stricter policy gets **Tap to play**. Network and decoder failures use a small fast-start MP4, a VP9/Opus WebM when supported and the independent 540p MP4. A valid previous position is restored on fallback. **Open MP4** bypasses the adaptive player.
+- The 1080p web downloads, posters, captions, model and setup remain under `public/launch`. The original 48-second 60 fps MP4s have independent [landscape](https://www.musicmircluster.com/launch/masters/v1/music-cluster-landscape.mp4) and [portrait](https://www.musicmircluster.com/launch/masters/v1/music-cluster-portrait.mp4) links. They are never selected as streaming tiers.
+
+### Build and verify the media
+
+Use Node 22. Run `npm ci`, `npm test`, `npm run lint`, then `npm run build` and `npm run start`. The existing streams need no transcoder at build time. The dev and build scripts also run `npm run media:prepare`. This reads the numbered source pieces in `media/masters/v1` in order, verifies each full MP4 against the version manifest using SHA-256, then publishes it atomically under `public/launch/masters/v1`. These generated copies are ignored by Git. A standalone web server serving `public` should run this preparation first.
+
+To regenerate both adaptive encodes for comparison, use FFmpeg with libx264, libvpx-vp9 and libopus, plus ffprobe.
+
+```sh
+npm run media:prepare
+python3 scripts/encode-launch.py public/launch/masters/v1 /tmp/music-cluster-stream
+```
+
+The source films are 1920 × 1080 and 1080 × 1920 at 60 fps. For a replacement cut, review the timing and frame count in the encoder, match the example data and update posters, cues, transcript and independent downloads. Create a fresh version directory for any changed media. To assemble new master sources, change the version in `scripts/prepare-masters.mjs` first, then run `node scripts/prepare-masters.mjs --pack /path/to/master-directory`. It expects the two filenames above and refuses to pack over an existing version. Generate the matching stream directory, change the two versioned paths in `src/lib/filmSource.ts`, and verify playback and HTTP byte ranges on the deployment domain. Keep old URLs intact for shared links.
 
 ### Shared links and icons
 

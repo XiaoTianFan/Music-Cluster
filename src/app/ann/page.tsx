@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { DndContext, DragEndEvent } from '@dnd-kit/core';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import {
     ChartBarIcon,
     CommandLineIcon,
@@ -3590,12 +3589,13 @@ export default function ANNPage() {
     // --- Render ---
     return (
         <main
-            className="flex min-h-screen flex-col p-4 bg-gray-950/30 bg-blur-md text-gray-100 font-[family-name:var(--font-geist-mono)] hide-scrollbar md:h-full md:min-h-0 md:overflow-hidden md:pb-0"
+            className="flex flex-col p-4 bg-gray-950/30 bg-blur-md text-gray-100 font-[family-name:var(--font-geist-mono)] hide-scrollbar h-full min-h-0 overflow-hidden pb-0"
             data-ann-shell
         >
             {/* Header - Replaced with styled div from page.tsx */}
             <div
-                className="mb-4 flex w-full flex-shrink-0 flex-wrap items-center justify-between gap-y-2 p-2 md:h-16 md:flex-nowrap"
+                data-ann-header
+                className="mb-4 flex h-16 w-full flex-shrink-0 items-center justify-between p-2"
                 data-augmented-ui="bl-clip-y tr-clip-y border inlay"
                 style={{'--aug-border-bg': 'var(--foreground)',
                 '--aug-border-opacity': '0.8',
@@ -3610,8 +3610,8 @@ export default function ANNPage() {
                 '--aug-bl': '10px',
                 } as React.CSSProperties}
             >
-                <div className="flex w-full flex-shrink-0 items-center justify-between gap-1 md:w-auto">
-                    <h1 className="pl-2 pr-1 text-[clamp(13px,3.9vw,17px)] font-bold text-[var(--accent-primary)] md:pl-4 md:pr-2 md:text-base lg:text-xl">Music Classification (ANN)</h1>
+                <div className="flex flex-shrink-0 items-center gap-1">
+                    <h1 className="pl-4 pr-2 font-bold text-[var(--accent-primary)] text-base lg:text-xl">Music Classification (ANN)</h1>
                     <ModeSwitchLink currentMode="ann" />
                 </div>
                 {/* --- NEW: Added Audio Player (mirrors app/cluster/page.tsx) --- */}
@@ -3620,11 +3620,10 @@ export default function ANNPage() {
                     isPlaying={isPlaying}
                     onTogglePlayPause={handleTogglePlayPause}
                     onSongEnd={handleSongEnd}
-                    className="flex w-full min-w-0 flex-grow items-center justify-center px-2 md:w-auto md:max-w-[40vw] md:px-4"
+                    className="flex min-w-0 flex-grow items-center justify-center max-w-[40vw] px-4"
                 />
                 {/* ------------------------------------------------------- */}
-                <div className="flex w-full flex-shrink-0 items-center justify-between gap-2 px-2 md:w-auto md:gap-4 md:px-0">
-                    <Link href="/" prefetch={false} className="inline-flex min-h-11 min-w-11 items-center text-sm text-cyan-300 md:hidden">Home</Link>
+                <div className="flex flex-shrink-0 items-center gap-4">
                     <div role="status" data-ann-process-status className="text-sm text-[var(--accent-primary)]/80">
                         <span className={annProcessStatus.tone === 'ready' ? 'text-green-400' : annProcessStatus.tone === 'loading' ? 'text-yellow-400 animate-pulse' : 'animate-pulse'}>
                             {annProcessStatus.text}
@@ -3633,7 +3632,7 @@ export default function ANNPage() {
                      {/* About Text Link */}
                     <span
                         onClick={handleToggleAboutDialog}
-                        className="inline-flex min-h-11 items-center text-[var(--accent-primary)] hover:text-cyan-400 cursor-pointer text-sm whitespace-nowrap md:mr-4"
+                        className="inline-flex min-h-11 items-center text-[var(--accent-primary)] hover:text-cyan-400 cursor-pointer text-sm whitespace-nowrap mr-4"
                         role="button" // Accessibility
                         tabIndex={0}  // Accessibility
                         onKeyDown={(e) => {
@@ -3704,9 +3703,9 @@ export default function ANNPage() {
             </div>
             )}
 
-            <div className="h-auto md:min-h-0 md:flex-1 md:overflow-hidden" data-ann-content>
-                 <div className="grid min-h-full grid-cols-1 gap-2 px-2 pt-2 md:h-full md:min-h-0 md:grid-cols-[3fr_1fr]">
-                     <div className="flex h-[980px] min-w-0 flex-col pr-0 md:h-full md:min-h-0 md:pr-2" data-ann-workspace>
+            <div className="min-h-0 flex-1 overflow-hidden" data-ann-content>
+                 <div className="grid gap-2 px-2 pt-2 h-full min-h-0 grid-cols-[3fr_1fr]">
+                     <div className="flex min-w-0 flex-col h-full min-h-0 pr-2" data-ann-workspace>
                          <div className="relative min-h-0 flex-1 overflow-hidden" data-ann-workspace-pages>
                              <section
                                  id="ann-workspace-page-data"
@@ -3852,7 +3851,7 @@ export default function ANNPage() {
                          </div>
                      </div>
 
-                     <div className="col-span-1 flex min-h-0 flex-col overflow-hidden md:col-span-1">
+                     <div className="col-span-1 flex min-h-0 min-w-0 flex-col overflow-hidden">
                          <ANNControlsPanel
                              essentiaWorkerReady={essentiaWorkerReady}
                              dataProcessingWorkerReady={dataProcessingWorkerReady}

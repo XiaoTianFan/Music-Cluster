@@ -143,7 +143,6 @@
   width: 22px;
   height: 22px;
 }
-.launch .mobile,
 .launch .navToggle {
   display: none;
 }
@@ -661,17 +660,6 @@
   padding: 14px 0;
   font-size: 15px;
 }
-:where(.launch) .downloads {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 32px;
-}
-:where(.launch) .downloads a {
-  margin-left: 14px;
-  color: var(--ice);
-  text-decoration: underline;
-}
 .launch details {
   margin-bottom: 26px;
 }
@@ -783,12 +771,6 @@
   :where(.launch) .actions {
     gap: 12px;
     margin: 20px 0 0;
-  }
-  .launch .desktop {
-    display: none;
-  }
-  .launch .mobile {
-    display: inline-flex;
   }
   .launch .primary,
   .launch .ghost {
@@ -935,17 +917,6 @@
 }
 .launch .counter button:last-child:focus-visible:before {
   background: #825219;
-}
-.launch .downloads {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 32px;
-}
-:where(.launch) .downloads a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
 }
 .launch video::cue {
   background: #010710d9;
@@ -1319,5 +1290,131 @@
   }
   :where(.launch) .inspect strong {
     font-size: 16px;
+  }
+}
+
+/* Use the same orientation boundary as both studio routes. */
+.launch .studioUnavailable,
+.launch .rotateNote {
+  display: none;
+}
+@media (orientation: portrait) {
+  .launch .studioLink {
+    display: none;
+  }
+  .launch .studioUnavailable:disabled {
+    display: inline-flex;
+    opacity: 1;
+    pointer-events: auto;
+    cursor: not-allowed;
+    color: #a4b5c0;
+    background: #455869;
+  }
+  .launch .primary.studioUnavailable:disabled {
+    background: #214450;
+    color: #a8c9d3;
+  }
+  .launch .rotateNote {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #b3c5d4;
+  }
+  .launch #rotate-main {
+    gap: 7px;
+    margin-top: 11px;
+  }
+  .launch #rotate-main svg {
+    color: #82a8ba;
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.6;
+  }
+}
+
+.launch .movie .filmContinue,
+.launch .movie .filmSound {
+  position: absolute;
+  white-space: nowrap;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.launch .movie .filmContinue {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.launch .movie .filmSound {
+  top: 12px;
+  height: 44px;
+  padding-inline: 16px;
+  font-size: 14px;
+}
+.launch .playerMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto;
+  width: min(100%, 147.55svh, 1280px);
+  color: #abc7d6;
+  font: 13px/1.5 var(--mono);
+  gap: 12px;
+}
+.launch .playerMeta a {
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ice);
+}
+.launch .playerMeta [role="alert"] {
+  color: #ffc587;
+}
+.launch .playerMeta svg {
+  width: 16px;
+}
+.launch .downloads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 4px 28px;
+}
+.launch .downloads > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+}
+.launch .downloads a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  color: var(--ice);
+  text-decoration: none;
+}
+.launch .downloads a:hover,
+.launch .playerMeta a:hover {
+  text-decoration: underline;
+}
+.launch .downloads a span {
+  font: 12px var(--mono);
+  color: #a5becd;
+}
+@media (orientation: portrait) {
+  .launch .playerMeta {
+    width: min(100%, 44svh);
+  }
+}
+@media (max-width: 650px) {
+  .launch .downloads {
+    display: grid;
+    gap: 12px;
+  }
+  .launch .downloads > div > span {
+    width: 100%;
   }
 }

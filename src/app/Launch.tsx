@@ -1,13 +1,7 @@
 "use client";
-import { useState, useEffect, useImperativeHandle, useRef } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import {
-  inspectDecoder,
-  selectFilm,
-  type FilmTier,
-  type Orientation,
-} from "@/lib/filmSource";
+import { useState, useEffect, useRef } from "react";
+import StudioLink from "./StudioLink";
+import Film from "./Film";
 import { partition, type Track } from "@/lib/tempo";
 import {
   ArrowUpRightIcon,
@@ -288,195 +282,6 @@ function Tempo({
     </section>
   );
 }
-function Film({ watch }: { watch: React.Ref<() => void> }) {
-  const player = useRef<HTMLVideoElement>(null);
-  const decoder = useRef<Partial<Record<Orientation, FilmTier>>>({});
-  const [portrait, setPortrait] = useState(false);
-  const suffix = portrait ? "-portrait.vtt" : ".vtt";
-  const captionPath = "/launch/en" + suffix;
-  const chinesePath = "/launch/zh-Hans" + suffix;
-  const [state, setState] = useState<"idle" | "loading" | "playing" | "error">(
-    "idle",
-  );
-  const cover = state === "idle" || state === "error";
-  // The download links also match the cover if playback has not started.
-  // After contact the video and its captions keep the same layout.
-  useEffect(() => {
-    if (!cover) return;
-    const media = window.matchMedia("(orientation: portrait)");
-    const sync = () => {
-      const layout = media.matches ? "portrait" : "landscape";
-      setPortrait(media.matches);
-      if (!decoder.current[layout]) {
-        decoder.current[layout] = "balanced";
-        void inspectDecoder(layout).then((tier) => {
-          decoder.current[layout] = tier;
-        });
-      }
-    };
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, [cover]);
-  function play(v: HTMLVideoElement) {
-    v.play().catch((reason: DOMException) => {
-      if (reason.name !== "AbortError") setState("error");
-    });
-    requestAnimationFrame(() => v.focus({ preventScroll: true }));
-  }
-  function launch() {
-    const v = player.current!;
-    // Some WebKit versions request a source even with preload="none".
-    // Pick the layout at contact and keep that source across rotations.
-    const orientation = window.matchMedia("(orientation: portrait)").matches
-      ? "portrait"
-      : "landscape";
-    // Each layout positions cues around the moving controls.
-    setPortrait(orientation === "portrait");
-    v.src = selectFilm(
-      orientation,
-      state === "error",
-      decoder.current[orientation],
-    );
-    v.controls = true;
-    setState("loading");
-    play(v);
-  }
-  // Keep playback inside the Watch gesture for mobile media policies.
-  // A second visit resumes the same file, even if the viewport has rotated.
-  useImperativeHandle(watch, () => () => {
-    const v = player.current!;
-    v.scrollIntoView({ block: "center", behavior: "instant" });
-    if (cover) launch();
-    else play(v);
-  });
-  useEffect(() => {
-    const v = player.current!;
-    const observer = new IntersectionObserver(([s]) => {
-      if (!s.isIntersecting) v.pause();
-    });
-    observer.observe(v);
-    const hide = () => {
-      if (document.hidden) v.pause();
-    };
-    document.addEventListener("visibilitychange", hide);
-    return () => {
-      v.pause();
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", hide);
-    };
-  }, []);
-  return (
-    <section id="film" className="deck">
-      <div className="tag">03 / Transmission</div>
-      <h2>Launch film</h2>
-      <div className="movie">
-        <video
-          ref={player}
-          controls={!cover}
-          playsInline
-          preload="none"
-          onPlaying={() => setState("playing")}
-          onPause={() =>
-            setState((current) => (current === "loading" ? "playing" : current))
-          }
-          tabIndex={cover ? -1 : 0}
-          aria-hidden={cover}
-          aria-label="Music Cluster launch film"
-          onError={() => setState("error")}
-        >
-          <track
-            default
-            kind="captions"
-            srcLang="en"
-            label="English"
-            src={captionPath}
-          />
-          <track
-            kind="captions"
-            srcLang="zh-Hans"
-            label="简体中文"
-            src={chinesePath}
-          />
-        </video>
-        {state === "loading" && (
-          <span className="filmStatus" role="status">
-            Loading film…
-          </span>
-        )}
-        {cover && (
-          <button className="poster" type="button" onClick={launch}>
-            <picture>
-              <source
-                media="(orientation: portrait)"
-                srcSet="/launch/poster-portrait.jpg"
-              />
-              <Image
-                src="/launch/poster.jpg"
-                alt=""
-                width={1920}
-                height={1080}
-                loading="lazy"
-                unoptimized
-              />
-            </picture>
-            <span className="primary">
-              <PlayIcon /> {state === "error" ? "Try again" : "Play film"}
-            </span>
-          </button>
-        )}
-      </div>
-      {state === "error" && (
-        <p role="alert">
-          Playback unavailable. Try a download or read the transcript below.
-        </p>
-      )}
-      <div className="downloads">
-        <div>
-          Download film
-          <a href="/launch/landscape.mp4" download>
-            Landscape
-          </a>
-          <a href="/launch/portrait.mp4" download>
-            Portrait
-          </a>
-        </div>
-        <div>
-          Captions
-          <a href={captionPath} download>
-            English
-          </a>
-          <a href={chinesePath} download lang="zh-Hans">
-            简体中文
-          </a>
-        </div>
-      </div>
-      <details>
-        <summary>Film transcript</summary>
-        <p>
-          A synth pulses. Follow Autumn Leaves at 76.11 BPM. Group the same 25
-          tracks by tempo. Three groups contain 6, 15 and 4 songs. Choose four
-          and the split becomes 5, 7, 9 and 4.
-        </p>
-        <p>
-          In Cluster Studio, extract 26 MFCC features per song and standardize
-          them. PCA puts each song on a two-dimensional map. Five steps of
-          K-means yield groups of 5, 12 and 8 in this run.
-        </p>
-        <p>
-          In Neural Network Studio, drag Autumn Leaves into Slow. Six Slow and
-          four Fast labels form the dataset. Train on tempo for 24 epochs. The
-          model assigns Autumn Leaves scores of 99.82% Slow and 0.18% Fast. This
-          is one training example. The scores do not measure accuracy on new
-          songs. The music fades. Open a studio at musicmircluster.com.
-        </p>
-      </details>
-      <a className="primary" href="#studios">
-        Choose a studio <ArrowUpRightIcon />
-      </a>
-    </section>
-  );
-}
 export default function Launch({ tracks }: { tracks: StudioTrack[] }) {
   const [selected, pick] = useState(0),
     [menu, toggle] = useState(false),
@@ -614,16 +419,7 @@ export default function Launch({ tracks }: { tracks: StudioTrack[] }) {
               labels.
             </p>
             <div className="actions">
-              <Link
-                className="primary desktop"
-                prefetch={false}
-                href="/cluster"
-              >
-                Open Cluster <ArrowUpRightIcon />
-              </Link>
-              <a className="primary mobile" href="#demo">
-                Try demo <ArrowUpRightIcon />
-              </a>
+              <StudioLink href="/cluster" primary />
               <a
                 className="ghost"
                 href="#film"
@@ -646,6 +442,19 @@ export default function Launch({ tracks }: { tracks: StudioTrack[] }) {
                 <PlayIcon /> Watch film
               </a>
             </div>
+            <small id="rotate-main" className="rotateNote">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden="true"
+              >
+                <rect x="2.75" y="11.25" width="18.5" height="10" rx="2" />
+                <path d="M18 14.5V18M19.5 8A8.6 8.6 0 0 0 6 5.5M6 2v4.5h4.5" />
+              </svg>
+              Rotate to landscape to open a studio.
+            </small>
           </div>
           <SongMap tracks={tracks} selected={selected} pick={pick} />
         </div>

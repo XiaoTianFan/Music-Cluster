@@ -145,6 +145,28 @@ test('Launch, Cluster and ANN serve separate routes through Next dev', { timeout
     assert.match(landing, /href="\/cluster"/);
     assert.match(landing, /href="\/ann"/);
     assert.doesNotMatch(landing, /data-ann-layout-wrapper|data-cluster-shell/);
+    const actions = landing.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    assert.match(actions, /<a [^>]*href="\/cluster"[^>]*>Open studio/);
+    assert.match(actions, /<button [^>]*disabled[^>]*>Open studio/);
+    assert.match(actions, /href="#film"/);
+    assert.doesNotMatch(landing, /Try demo|Studio info/);
+    assert.match(landing, /Rotate to landscape to open a studio/);
+    assert.match(landing, /<video [^>]*playsinline/i);
+    assert.match(landing, /Open MP4/);
+    for (const layout of ['landscape', 'portrait']) {
+      assert.ok(landing.includes('/launch/masters/v1/music-cluster-' + layout + '.mp4'));
+      const manifest = await fetch(new URL('/launch/stream/v1/' + layout + '/master.m3u8', url));
+      assert.equal(manifest.status, 200);
+      assert.match(manifest.headers.get('content-type') ?? '', /application\/vnd\.apple\.mpegurl/i);
+      assert.match(await manifest.text(), /^#EXTM3U/);
+      const playback = await fetch(new URL('/launch/stream/v1/' + layout + '/start.mp4', url), {
+        headers: { Range: 'bytes=0-1' },
+      });
+      assert.equal(playback.status, 206);
+      assert.match(playback.headers.get('content-type') ?? '', /video\/mp4/i);
+      assert.match(playback.headers.get('content-range') ?? '', /^bytes 0-1\/\d+$/);
+      assert.equal((await playback.arrayBuffer()).byteLength, 2);
+    }
 
     const cluster = await fetch(new URL('/cluster', url));
     assert.equal(cluster.status, 200);

@@ -32,16 +32,19 @@ test('Cluster and ANN logs append chronologically and follow the latest row', ()
   assert.doesNotMatch(logPanelSource, /scrollTop = 0/);
 });
 
-test('ANN desktop shell is fixed to the viewport with contained overflow', () => {
+test('Desktop and landscape phones share the same bounded ANN workspace', () => {
   assert.match(pageSource, /data-ann-shell/);
-  assert.match(pageSource, /md:h-full md:min-h-0 md:overflow-hidden/);
+  assert.match(pageSource, /h-full min-h-0 overflow-hidden/);
   assert.match(pageSource, /data-ann-content/);
-  assert.match(pageSource, /md:min-h-0 md:flex-1/);
-  assert.match(pageSource, /md:flex-1 md:overflow-hidden/);
-  assert.match(pageSource, /md:h-full md:min-h-0 md:grid-cols-\[3fr_1fr\]/);
+  assert.match(pageSource, /min-h-0 flex-1/);
+  assert.match(pageSource, /flex-1 overflow-hidden/);
+  assert.match(pageSource, /h-full min-h-0 grid-cols-\[3fr_1fr\]/);
   assert.match(mobileLayoutSource, /data-ann-layout-wrapper/);
-  assert.match(mobileLayoutSource, /md:overflow-hidden/);
-  assert.doesNotMatch(pageSource, /md:h-\[85vh\]/);
+  assert.match(mobileLayoutSource, /h-full overflow-hidden/);
+  assert.match(mobileLayoutSource, /orientation: landscape/);
+  assert.match(mobileLayoutSource, /inert=\{!view.open\}/);
+  assert.match(mobileLayoutSource, /data-rotate-studio/);
+  assert.doesNotMatch(pageSource, /h-\[(85vh|980px)\]/);
 });
 
 test('Cluster and ANN share a fixed footer and give desktop panel height to their workspaces', () => {
@@ -50,9 +53,9 @@ test('Cluster and ANN share a fixed footer and give desktop panel height to thei
   assert.match(appFooterSource, /h-10 min-h-10 max-h-10/);
   assert.match(clusterPageSource, /data-cluster-shell/);
   assert.match(clusterPageSource, /data-cluster-content/);
-  assert.match(clusterPageSource, /md:pb-0/);
-  assert.match(pageSource, /md:pb-0/);
-  assert.match(annControlsSource, /md:h-full md:min-h-0/);
+  assert.match(clusterPageSource, /pb-0/);
+  assert.match(pageSource, /pb-0/);
+  assert.match(annControlsSource, /h-full min-h-0/);
 });
 
 test('switching an active session to Automatic waits for explicit authorization', () => {

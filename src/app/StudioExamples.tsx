@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import StudioLink from "./StudioLink";
 import {
-  ArrowUpRightIcon,
   ChevronRightIcon,
   ChevronLeftIcon,
 } from "@heroicons/react/24/outline";
@@ -375,12 +374,7 @@ export default function StudioExamples({ tracks, selected, pick }: Selection) {
             )}
           </p>
           <div>
-            <Link className="ghost" prefetch={false} href="/cluster">
-              <span className="desktop">Open studio</span>
-              <span className="mobile">Studio info</span>
-              <ArrowUpRightIcon />
-            </Link>
-            <small>Desktop only</small>
+            <StudioLink href="/cluster" />
           </div>
         </article>
         <article>
@@ -399,10 +393,7 @@ export default function StudioExamples({ tracks, selected, pick }: Selection) {
             audio.
           </p>
           <div>
-            <Link className="ghost" prefetch={false} href="/ann">
-              Open studio <ArrowUpRightIcon />
-            </Link>
-            <small>Mobile + desktop</small>
+            <StudioLink href="/ann" />
           </div>
         </article>
       </div>

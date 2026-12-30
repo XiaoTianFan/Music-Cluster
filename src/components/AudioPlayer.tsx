@@ -35,6 +35,16 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({
   className 
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Keep the play toggle in sync when a rotation hides the workspace.
+  useEffect(() => {
+    if (!isPlaying || !song) return;
+    const portrait = window.matchMedia('(orientation: portrait)');
+    const stop = () => {
+      if (portrait.matches) onTogglePlayPause();
+    };
+    portrait.addEventListener('change', stop);
+    return () => portrait.removeEventListener('change', stop);
+  }, [isPlaying, song, onTogglePlayPause]);
   // --- NEW State Variables ---
   const [duration, setDuration] = useState<number>(0);
   const [currentTime, setCurrentTime] = useState<number>(0);
