@@ -53,17 +53,13 @@
     top: 0;
   }
 }
-/* On phones the axis controls wrap onto several lines. Reserve space for
-   the data above them as the center column narrows. */
-@media (max-height: 440px) {
+/* Leave room for wrapped axes and WebKit's taller native select controls. */
+@media (max-height: 465px), (max-width: 760px) {
   [data-studio-canvas]:not([data-ann-layout-wrapper]) {
-    min-height: 625px;
+    min-height: 665px;
   }
 }
 @media (max-width: 760px) {
-  [data-studio-canvas]:not([data-ann-layout-wrapper]) {
-    min-height: 648px;
-  }
   [data-cluster-header] h1,
   [data-ann-header] h1 {
     font-size: 16px;

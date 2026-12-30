@@ -22,6 +22,15 @@ LAYERS = [
     (720, 1780, 2300, "main", "3.1"),
     (1080, 3950, 4980, "high", "4.0"),
 ]
+# Non-native WebKit decoders can expose the H.264 coded width instead of the
+# cropped size during a level switch. These exact 16:9 pictures need no crop
+# metadata on either axis. They share the existing 720p tier and its profile.
+ALIGNED_LAYERS = [
+    (288, 195, 270, "main", "3.1"),
+    (432, 515, 720, "main", "3.1"),
+    (576, 1000, 1380, "main", "3.1"),
+]
+ALIGNED_LEVELS = [288, 432, 576, 720]
 FPS, SECONDS = 30, 48
 
 
@@ -89,11 +98,14 @@ def describe(dest, size):
 
 
 def playlists(layout, base):
-    variants = {n: describe(base / str(n), dimensions(n, layout)) for n, *_ in LAYERS}
+    variants = {n: describe(base / str(n), dimensions(n, layout)) for n, *_ in LAYERS + ALIGNED_LAYERS}
+    for n in ALIGNED_LEVELS:
+        assert all(side % 16 == 0 for side in dimensions(n, layout))
     prefix = '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-INDEPENDENT-SEGMENTS\n'
     # Native HLS starts with the first suitable variant. Reserve the lower
     # stream for data saving or a bandwidth drop during normal playback.
-    for name, order in [("master", [360,270,540,720,1080]), ("save", [270,360])]:
+    for name, order in [("master", [360,270,540,720,1080]), ("save", [270,360]),
+                        ("aligned", ALIGNED_LEVELS), ("aligned-save", [288])]:
         (base / (name + ".m3u8")).write_text(prefix+"".join(variants[n] for n in order))
 
 
@@ -107,7 +119,7 @@ def encode(args, layout):
     base = args.dest / layout
     base.mkdir(parents=True, exist_ok=True)
     if not args.webm_only:
-        for settings in LAYERS:
+        for settings in LAYERS + ALIGNED_LAYERS:
             layer(master, layout, base, settings)
         playlists(layout, base)
     if not args.hls_only:

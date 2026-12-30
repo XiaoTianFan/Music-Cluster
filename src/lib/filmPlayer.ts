@@ -218,9 +218,9 @@ export class FilmSession {
     if (!Engine?.isSupported()) return this.fallback();
     try {
       const hls = new Engine({
-        // hls.js sorts by bandwidth. Prefer the same initial tier as the
-        // native playlist (360p normally, 270p for the data saver).
-        startLevel: url.endsWith("/save.m3u8") ? 0 : 1,
+        // hls.js sorts by bandwidth. Start the standard stream at 360p
+        // and the metered or macroblock-aligned streams at their floor.
+        startLevel: url.endsWith("/master.m3u8") ? 1 : 0,
         testBandwidth: false,
         lowLatencyMode: false,
         capLevelToPlayerSize: true,

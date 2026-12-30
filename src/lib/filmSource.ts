@@ -4,6 +4,7 @@ export type FilmSource = { mode: FilmMode; url: string };
 export type Capabilities = {
   native: boolean;
   preferNative: boolean;
+  aligned: boolean;
   mse: boolean;
   mp4: boolean;
   webm: boolean;
@@ -18,6 +19,7 @@ export function capabilities(video: HTMLVideoElement): Capabilities {
   const avc = 'video/mp4; codecs="avc1.42c01e, mp4a.40.2"';
   const native =
     can("application/vnd.apple.mpegurl") || can("application/x-mpegURL");
+  const webkit = !!navigator.vendor?.startsWith("Apple");
   const connection = (
     navigator as Navigator & {
       connection?: { saveData?: boolean };
@@ -27,7 +29,11 @@ export function capabilities(video: HTMLVideoElement): Capabilities {
     native,
     // Some Chromium builds also answer "maybe" for HLS. Use their MSE
     // implementation when available. Leave Apple playback entirely native.
-    preferNative: native && !!navigator.vendor?.startsWith("Apple"),
+    preferNative: native && webkit,
+    // Linux WebKit with MediaSource but no native HLS can terminate the
+    // video process when an AVC decoder exposes padded frame dimensions.
+    // Safari with native HLS stays on the full five-rendition playlist.
+    aligned: !native && webkit,
     mse: !!window.MediaSource?.isTypeSupported?.(avc),
     mp4: can(avc),
     webm: can('video/webm; codecs="vp9, opus"'),
@@ -45,7 +51,9 @@ export function filmSources(
   if (caps.native && (caps.preferNative || !caps.mse)) {
     list.push({ mode: "native", url: manifest });
   } else if (caps.mse) {
-    list.push({ mode: "adaptive", url: manifest });
+    const aligned =
+      base + (caps.saveData ? "/aligned-save.m3u8" : "/aligned.m3u8");
+    list.push({ mode: "adaptive", url: caps.aligned ? aligned : manifest });
   }
 
   // An empty capabilities response can mean an embedded web view only

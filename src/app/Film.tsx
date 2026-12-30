@@ -77,6 +77,19 @@ export default function Film({ watch }: { watch: React.Ref<() => void> }) {
     const orientation = window.matchMedia("(orientation: portrait)");
     const rotate = () => {
       if (v.paused || v.ended || document.hidden || fullscreen()) return;
+      // WebKit can deliver the orientation event after a visitor has gone
+      // back to the top, before IntersectionObserver has paused the movie.
+      // A reflow by itself can move the film past the viewport on a tablet,
+      // so check for the return to the opening section as well.
+      const overview = document.getElementById("overview");
+      if (
+        overview &&
+        overview.getBoundingClientRect().bottom > 0 &&
+        v.getBoundingClientRect().top >= window.innerHeight
+      ) {
+        session.current?.pause();
+        return;
+      }
       v.scrollIntoView({ block: "center", behavior: "instant" });
     };
     orientation.addEventListener("change", rotate);

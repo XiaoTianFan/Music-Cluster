@@ -99,7 +99,7 @@ test('Each film starts with an MP4 index before its first media packet', () => {
 });
 
 const caps: Capabilities = {
-  native: true, preferNative: false, mse: true, mp4: true, webm: true, saveData: false,
+  native: true, preferNative: false, aligned: false, mse: true, mp4: true, webm: true, saveData: false,
 };
 
 test('Apple HLS stays native even with MediaSource, and data saving caps both engines at 360p', () => {
@@ -121,6 +121,18 @@ test('Apple HLS stays native even with MediaSource, and data saving caps both en
   }
 });
 
+test('Non-native WebKit can switch compatible AVC pictures and keep the ordinary fallback order', () => {
+  for (const layout of ['portrait', 'landscape'] as const) {
+    const base = streamRoot + '/' + layout;
+    const mse = { ...caps, native: false, aligned: true };
+    const adaptive = filmSources(layout, mse);
+    assert.deepEqual(adaptive[0], { mode: 'adaptive', url: base + '/aligned.m3u8' });
+    assert.deepEqual(adaptive.slice(1), filmSources(layout, caps).slice(1));
+    assert.equal(filmSources(layout, { ...mse, saveData: true })[0].url, base + '/aligned-save.m3u8');
+    assert.equal(filmSources(layout, { ...mse, mse: false })[0].mode, 'mp4');
+  }
+});
+
 test('Progressive fallback can run without MediaSource, AVC, or reliable capability reporting', () => {
   const basic = { ...caps, native: false, mse: false };
   assert.deepEqual(filmSources('portrait', basic).map(s => s.mode), ['mp4', 'webm', 'mp4']);
@@ -137,10 +149,16 @@ test('All HLS levels share 48 independent one-second boundaries, measured bandwi
     const master = readFileSync(root + 'master.m3u8', 'utf8');
     const save = readFileSync(root + 'save.m3u8', 'utf8');
     const levels = [360, 270, 540, 720, 1080];
+    const aligned = readFileSync(root + 'aligned.m3u8', 'utf8');
+    const alignedSave = readFileSync(root + 'aligned-save.m3u8', 'utf8');
+    const compatible = [288, 432, 576, 720];
     assert.deepEqual(save.match(/^\d+\/index.m3u8/gm), ['270/index.m3u8', '360/index.m3u8']);
     for (const line of save.trim().split('\n')) assert.ok(master.includes(line));
     assert.deepEqual(master.match(/^\d+\/index.m3u8/gm), levels.map(n => n + '/index.m3u8'));
-    for (const short of levels) {
+    assert.deepEqual(aligned.match(/^\d+\/index.m3u8/gm), compatible.map(n => n + '/index.m3u8'));
+    assert.deepEqual(alignedSave.match(/^\d+\/index.m3u8/gm), ['288/index.m3u8']);
+    for (const line of alignedSave.trim().split('\n')) assert.ok(aligned.includes(line));
+    for (const short of new Set([...levels, ...compatible])) {
       const tier = root + short + '/';
       const listing = readFileSync(tier + 'index.m3u8', 'utf8').trim();
       assert.ok(listing.includes('#EXT-X-INDEPENDENT-SEGMENTS'));
@@ -166,7 +184,12 @@ test('All HLS levels share 48 independent one-second boundaries, measured bandwi
       const description = 'BANDWIDTH=' + peak + ',AVERAGE-BANDWIDTH=' + mean +
         ',RESOLUTION=' + dimensions.join('x') + ',FRAME-RATE=30.000,CODECS="avc1.' +
         init.toString('hex',avc,avc+3) + ',mp4a.40.2"';
-      assert.ok(master.includes(description));
+      if (levels.includes(short)) assert.ok(master.includes(description));
+      if (compatible.includes(short)) {
+        assert.ok(aligned.includes(description));
+        assert.ok(dimensions.every(n => n % 16 === 0));
+        assert.equal(init.toString('hex', avc, avc + 3), '4d401f');
+      }
       if (short <= 360) assert.ok(init.byteLength + sizes[0] < 102400);
     }
     const mp4 = readFileSync(root + 'start.mp4');
