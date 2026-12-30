@@ -29,6 +29,60 @@ export function fieldProjection(
   return { ox, oy, size, fov, a, b, d, e, project };
 }
 
+// Deposit one sample across four neighbouring pixels. Callers clip the
+// footprint to the buffer first. Only particles have a brighter leading pixel.
+function stamp(
+  data: Uint8ClampedArray,
+  w: number,
+  u: number,
+  t: number,
+  red: number,
+  green: number,
+  blue: number,
+  hl: number,
+) {
+  const px = u | 0,
+    py = t | 0,
+    di = 4 * (py * w + px),
+    fx = u - px,
+    fy = t - py;
+  const s00 = (1 - fx) * (1 - fy) + hl,
+    s01 = fx * (1 - fy),
+    s10 = (1 - fx) * fy,
+    s11 = fx * fy;
+  data[di] += red * s00;
+  data[di + 1] += green * s00;
+  data[di + 2] += blue * s00;
+  data[di + 4] += red * s01;
+  data[di + 5] += green * s01;
+  data[di + 6] += blue * s01;
+  const up = di + w * 4;
+  data[up] += red * s10;
+  data[up + 1] += green * s10;
+  data[up + 2] += blue * s10;
+  data[up + 4] += red * s11;
+  data[up + 5] += green * s11;
+  data[up + 6] += blue * s11;
+}
+
+// Reuse one small falloff per colour. A canvas shadow on each individual
+// moving dot can require 25 separate blur passes on software renderers.
+function halo(ink: string) {
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = 64;
+  const ctx = tile.getContext("2d");
+  if (ctx) {
+    const light = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    light.addColorStop(0, ink + "bf");
+    light.addColorStop(0.4, ink + "5c");
+    light.addColorStop(0.72, ink + "0e");
+    light.addColorStop(1, ink + "00");
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  return tile;
+}
+
 // Software projection also works in browsers where WebGL is disabled. A single
 // additive pixel pass avoids one path / state change per particle.
 export function fieldRenderer(canvas: HTMLCanvasElement, tracks: Track[]) {
@@ -50,9 +104,12 @@ export function fieldRenderer(canvas: HTMLCanvasElement, tracks: Track[]) {
       .slice(0, 3)
       .map((e) => e.j),
   );
-  const layer = document.createElement("canvas");
-  const dots = layer.getContext("2d", { alpha: false });
-  if (!dots) return;
+  const highlight = "#ff964d";
+  const glows = inks.map(halo);
+  const selectedGlow = halo(highlight);
+  const trailColors = inks.map((ink) =>
+    [1, 3, 5].map((i) => parseInt(ink.slice(i, i + 2), 16)),
+  );
   const lines = tracers();
   const cloud = songField();
   const tints = fieldColors.map(({ particle }) => particle);
@@ -61,7 +118,7 @@ export function fieldRenderer(canvas: HTMLCanvasElement, tracks: Track[]) {
     ratio = 1,
     w = 1,
     h = 1,
-    field = dots.createImageData(1, 1);
+    field = ctx.createImageData(1, 1);
   function resize(sw: number, sh: number) {
     width = sw;
     height = sh;
@@ -69,9 +126,9 @@ export function fieldRenderer(canvas: HTMLCanvasElement, tracks: Track[]) {
       0.5,
       Math.min(devicePixelRatio || 1, 2, Math.sqrt(1550000 / (sw * sh))),
     );
-    w = canvas.width = layer.width = Math.max(1, Math.round(sw * ratio));
-    h = canvas.height = layer.height = Math.max(1, Math.round(sh * ratio));
-    field = dots!.createImageData(w, h);
+    w = canvas.width = Math.max(1, Math.round(sw * ratio));
+    h = canvas.height = Math.max(1, Math.round(sh * ratio));
+    field = ctx!.createImageData(w, h);
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
@@ -123,49 +180,48 @@ export function fieldRenderer(canvas: HTMLCanvasElement, tracks: Track[]) {
       const u = (ox + size * f * (b * x - a * z + wave * (seed - 0.5))) * ratio;
       const t = (oy + size * f * (e * y + d * v + wave * z)) * ratio;
       if (u < 1 || u > w - 3 || t < 1 || t > h - 3) continue;
-      const px = u | 0,
-        py = t | 0,
-        di = 4 * (py * w + px),
-        fx = u - px,
-        fy = t - py;
       const k = base * cloud[j + 4] * f * f * (seed > 0.98 ? 560 : 225);
       const tint = tints[g];
       const red = tint[0] * k;
       const green = tint[1] * k;
       const blue = tint[2] * k;
-      const s00 = (1 - fx) * (1 - fy) + hl,
-        s01 = fx * (1 - fy),
-        s10 = (1 - fx) * fy,
-        s11 = fx * fy;
-      data[di] += red * s00;
-      data[di + 1] += green * s00;
-      data[di + 2] += blue * s00;
-      data[di + 4] += red * s01;
-      data[di + 5] += green * s01;
-      data[di + 6] += blue * s01;
-      const up = di + w * 4;
-      data[up] += red * s10;
-      data[up + 1] += green * s10;
-      data[up + 2] += blue * s10;
-      data[up + 4] += red * s11;
-      data[up + 5] += green * s11;
-      data[up + 6] += blue * s11;
+      stamp(data, w, u, t, red, green, blue, hl);
     }
-    dots!.putImageData(field, 0, 0);
-    c.globalCompositeOperation = "lighter";
-    c.drawImage(layer, 0, 0, width, height);
-    c.lineWidth = 0.65;
-    c.globalAlpha = (1 - progress) * 0.28;
-    for (const { g, ps } of lines) {
-      c.beginPath();
-      for (const p of ps) {
-        const { x, y } = project(...p);
-        c.lineTo(x, y);
+    // Integrate every tracer along its projected length in the same buffer.
+    // Midpoint samples at most a pixel apart preserve a subpixel width through
+    // the turn. The length factor keeps very short segments from flaring.
+    const intensity = (1 - progress) * 0.28 * 0.65 * ratio;
+    if (intensity > 0) {
+      for (const { g, ps } of lines) {
+        const tint = trailColors[g];
+        let last = project(...ps[0]);
+        for (let j = 1; j < ps.length; j++) {
+          const next = project(...ps[j]);
+          const x = last.x * ratio - 0.5,
+            y = last.y * ratio - 0.5;
+          const dx = (next.x - last.x) * ratio,
+            dy = (next.y - last.y) * ratio;
+          last = next;
+          const length = Math.sqrt(dx * dx + dy * dy);
+          const count = Math.ceil(length);
+          if (!count) continue;
+          const scale = (intensity * length) / count;
+          const red = tint[0] * scale,
+            green = tint[1] * scale,
+            blue = tint[2] * scale;
+          for (let n = 0; n < count; n++) {
+            const step = (n + 0.5) / count;
+            const u = x + dx * step,
+              v = y + dy * step;
+            if (u < 0 || v < 0 || u > w - 2 || v > h - 2) continue;
+            stamp(data, w, u, v, red, green, blue, 0);
+          }
+        }
       }
-      c.strokeStyle = inks[g];
-      c.stroke();
     }
-    c.globalAlpha = 1;
+    // putImageData addresses physical pixels regardless of setTransform.
+    c.putImageData(field, 0, 0);
+    c.globalCompositeOperation = "lighter";
     nodes.forEach(({ pos, track }, i) => {
       const p = project(...pos);
       p.x +=
@@ -194,15 +250,15 @@ export function fieldRenderer(canvas: HTMLCanvasElement, tracks: Track[]) {
     }
     c.globalCompositeOperation = "source-over";
     points.forEach(({ x, y, f }, i) => {
-      const ink = i === selected ? "#ff964d" : inks[nodes[i].g];
+      const ink = i === selected ? highlight : inks[nodes[i].g];
       const r = Math.min(6, Math.max(3.8, size * 0.0118)) * f;
-      c.shadowColor = ink;
-      c.shadowBlur = 10;
+      const light = i === selected ? selectedGlow : glows[nodes[i].g];
+      const radius = 2 * Math.sqrt(r * r + (10 / ratio) ** 2);
+      c.drawImage(light, x - radius, y - radius, 2 * radius, 2 * radius);
       c.beginPath();
       c.arc(x, y, r, 0, Math.PI * 2);
       c.fillStyle = ink;
       c.fill();
-      c.shadowBlur = 0;
       c.lineWidth = 1.5;
       c.strokeStyle = "#010a16cd";
       c.stroke();
@@ -238,7 +294,7 @@ export function fieldRenderer(canvas: HTMLCanvasElement, tracks: Track[]) {
     const r = 12 + Math.sin(time * 2.5) * 1.5;
     c.save();
     c.translate(p.x, p.y);
-    c.fillStyle = "#ff964d";
+    c.fillStyle = highlight;
     c.fillRect(-4, -4, 8, 8);
     c.lineWidth = 1.7;
     c.beginPath();
