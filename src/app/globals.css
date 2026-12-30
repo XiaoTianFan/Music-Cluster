@@ -2,6 +2,12 @@
 
 /* The shared studio canvas stays wide enough to show the plot alongside its
    controls. Short displays can scroll vertically to reach the footer. */
+[data-studio-canvas] {
+  min-height: 584px;
+}
+[data-studio-canvas][data-ann-layout-wrapper] {
+  min-height: 548px;
+}
 @media (max-width: 1080px), (max-height: 630px) {
   [data-studio-canvas] > :is([data-cluster-shell], [data-ann-shell]) {
     padding: 8px 6px 0;
@@ -25,8 +31,39 @@
   [data-cluster-content] .row-span-2:first-child button {
     padding-inline: 9px;
   }
+  /* Fit Plotly's tools between its title and the first row of points. */
+  [data-cluster-content] .js-plotly-plot .plotly .modebar {
+    top: 36px;
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
+  }
+  [data-cluster-content] .js-plotly-plot .plotly .modebar-group {
+    display: flex;
+    padding: 0;
+  }
+  [data-cluster-content] .js-plotly-plot .plotly .modebar-btn {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 23px;
+    padding: 0;
+  }
+  [data-cluster-content] .js-plotly-plot .plotly .modebar-btn svg {
+    top: 0;
+  }
+}
+/* On phones the axis controls wrap onto several lines. Reserve space for
+   the data above them as the center column narrows. */
+@media (max-height: 440px) {
+  [data-studio-canvas]:not([data-ann-layout-wrapper]) {
+    min-height: 625px;
+  }
 }
 @media (max-width: 760px) {
+  [data-studio-canvas]:not([data-ann-layout-wrapper]) {
+    min-height: 648px;
+  }
   [data-cluster-header] h1,
   [data-ann-header] h1 {
     font-size: 16px;
@@ -37,6 +74,11 @@
   }
   [data-cluster-content] .row-span-2:first-child button {
     padding-inline: 5px;
+  }
+}
+@media (max-width: 640px) {
+  [data-studio-canvas]:not([data-ann-layout-wrapper]) {
+    min-height: 725px;
   }
 }
 

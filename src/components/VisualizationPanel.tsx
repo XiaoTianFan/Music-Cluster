@@ -184,6 +184,7 @@ const basePlotLayout: Partial<Plotly.Layout> = {
   autosize: true,
   paper_bgcolor: 'rgba(0,0,0,0)',
   plot_bgcolor: 'rgba(0, 0, 0, 0)',
+  modebar: { bgcolor: '#090d18', color: '#a5bbc8', activecolor: '#00cfe8' },
   font: {
     color: '#cccccc'
   },

@@ -64,7 +64,6 @@ export default function MobileLayoutWrapper({ children }: { children: ReactNode 
             style={{
               zoom: view.scale,
               minWidth: 810,
-              minHeight: ann ? 548 : 584,
             }}
           >
             {children}

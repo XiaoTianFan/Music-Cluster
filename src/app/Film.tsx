@@ -67,14 +67,21 @@ export default function Film({ watch }: { watch: React.Ref<() => void> }) {
   useEffect(() => {
     const v = player.current!;
     prepareFilm(v);
+    const fullscreen = () =>
+      document.fullscreenElement ||
+      (v as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean })
+        .webkitDisplayingFullscreen;
+    // The controls sit at the bottom of the video. Keep them in view when
+    // rotation reflows the sections above a playing film. Never move a
+    // visitor who has paused the movie or scrolled away to another section.
+    const orientation = window.matchMedia("(orientation: portrait)");
+    const rotate = () => {
+      if (v.paused || v.ended || document.hidden || fullscreen()) return;
+      v.scrollIntoView({ block: "center", behavior: "instant" });
+    };
+    orientation.addEventListener("change", rotate);
     const observer = new IntersectionObserver(([entry]) => {
-      if (
-        entry.isIntersecting ||
-        document.fullscreenElement ||
-        (v as HTMLVideoElement & { webkitDisplayingFullscreen?: boolean })
-          .webkitDisplayingFullscreen
-      )
-        return;
+      if (entry.isIntersecting || fullscreen()) return;
       // Discard stale observations queued before a "Watch film" jump.
       const rect = v.getBoundingClientRect();
       if (rect.bottom <= 0 || rect.top >= window.innerHeight)
@@ -88,6 +95,7 @@ export default function Film({ watch }: { watch: React.Ref<() => void> }) {
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", hide);
     return () => {
+      orientation.removeEventListener("change", rotate);
       observer.disconnect();
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", hide);
