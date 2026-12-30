@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Published byte-identical launch masters assembled by scripts/prepare-masters.mjs
+/public/launch/masters/

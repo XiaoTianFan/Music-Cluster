@@ -1,0 +1,12 @@
+{
+  "landscape": {
+    "size": 200488036,
+    "count": 6,
+    "sha256": "10f145fbd1d076cf345bc5d4d8d9f3007812e5cec9fd311bb193603694a5cefe"
+  },
+  "portrait": {
+    "size": 175716990,
+    "count": 5,
+    "sha256": "a9325dd8ae43870d0f8683349b2829093f0d18aef47bf993d89104dca0da26ec"
+  }
+}

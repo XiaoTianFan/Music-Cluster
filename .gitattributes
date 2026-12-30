@@ -1,0 +1,6 @@
+# Byte-for-byte media sources. Delta searches don't help already encoded files.
+media/masters/**/*.part binary -delta
+public/launch/stream/**/*.m4s binary -delta
+public/launch/stream/**/*.mp4 binary -delta
+public/launch/stream/**/*.webm binary -delta
+public/launch/stream/**/*.m3u8 text eol=lf
