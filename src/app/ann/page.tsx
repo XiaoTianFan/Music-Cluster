@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { DndContext, DragEndEvent } from '@dnd-kit/core';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {
     ChartBarIcon,
     CommandLineIcon,
@@ -22,7 +24,6 @@ import ANNControlsPanel, {
 import LabelingPanel from '@/components/LabelingPanel';
 import NetworkVisualizationPanel from '@/components/NetworkVisualizationPanel';
 import ANNTrainingPerformancePanel, { type ANNTrainingHistory } from '@/components/ANNTrainingPerformancePanel';
-import ANNDataVisualizationPanel from '@/components/ANNDataVisualizationPanel';
 import AudioPlayer from '@/components/AudioPlayer'; // <-- NEW: Import AudioPlayer
 import ModeSwitchLink from '@/components/ModeSwitchLink';
 import AppFooter from '@/components/AppFooter';
@@ -237,6 +238,7 @@ interface TrainPayload {
     batchSize: number;
     splitRatio: number;
     seed: number;
+    songIds?: string[];
     activationSampleSongId?: string;
     executionMode?: AnnTrainingExecutionMode;
     managedExecution?: boolean;
@@ -381,6 +383,13 @@ const defaultSongs: Song[] = [
     { id: '/audio/Excerpt_Oscar Peterson - Tea For Two.mp3', name: 'Oscar Peterson - Tea For Two (Excerpt)', url: '/audio/Excerpt_Oscar Peterson - Tea For Two.mp3', source: 'default' },
 ];
 const DEFAULT_SONG_IDS = new Set(defaultSongs.map(song => song.id));
+
+// Plotly reads browser globals on import. Keep it out of the server bundle
+// and load the data view only when this panel is mounted.
+const ANNDataVisualizationPanel = dynamic(
+    () => import('@/components/ANNDataVisualizationPanel'),
+    { ssr: false, loading: () => <p role="status">Loading visualization…</p> }
+);
 
 export default function ANNPage() {
     // --- State from Dashboard ---
@@ -1464,6 +1473,7 @@ export default function ANNPage() {
         const {
             trainingVectors,
             trainingLabels,
+            trainingSongIds,
             labelMap: localLabelMap,
             labelMapObject,
             activationSampleSongId,
@@ -1511,6 +1521,7 @@ export default function ANNPage() {
         const trainPayload: TrainPayload = {
             vectors: trainingVectors,
             labels: trainingLabels,
+            songIds: trainingSongIds,
             config: workerConfig,
             labelMap: labelMapObject, // Convert map for worker
             trainIterations: networkConfig.epochs,
@@ -3584,7 +3595,7 @@ export default function ANNPage() {
         >
             {/* Header - Replaced with styled div from page.tsx */}
             <div
-                className="mb-4 flex h-16 w-full flex-shrink-0 items-center justify-between p-2"
+                className="mb-4 flex w-full flex-shrink-0 flex-wrap items-center justify-between gap-y-2 p-2 md:h-16 md:flex-nowrap"
                 data-augmented-ui="bl-clip-y tr-clip-y border inlay"
                 style={{'--aug-border-bg': 'var(--foreground)',
                 '--aug-border-opacity': '0.8',
@@ -3599,21 +3610,22 @@ export default function ANNPage() {
                 '--aug-bl': '10px',
                 } as React.CSSProperties}
             >
-                <div className="flex flex-shrink-0 items-center gap-1">
-                    <h1 className="pl-4 pr-2 text-xl font-bold text-[var(--accent-primary)]">Music Classification (ANN)</h1>
+                <div className="flex w-full flex-shrink-0 items-center justify-between gap-1 md:w-auto">
+                    <h1 className="pl-2 pr-1 text-[clamp(13px,3.9vw,17px)] font-bold text-[var(--accent-primary)] md:pl-4 md:pr-2 md:text-base lg:text-xl">Music Classification (ANN)</h1>
                     <ModeSwitchLink currentMode="ann" />
                 </div>
-                {/* --- NEW: Added Audio Player (mirrors app/page.tsx) --- */}
+                {/* --- NEW: Added Audio Player (mirrors app/cluster/page.tsx) --- */}
                 <AudioPlayer
                     song={currentlyPlayingSong}
                     isPlaying={isPlaying}
                     onTogglePlayPause={handleTogglePlayPause}
                     onSongEnd={handleSongEnd}
-                    className="flex-grow flex justify-center items-center min-w-0 max-w-[40vw] px-4"
+                    className="flex w-full min-w-0 flex-grow items-center justify-center px-2 md:w-auto md:max-w-[40vw] md:px-4"
                 />
                 {/* ------------------------------------------------------- */}
-                <div className="flex items-center gap-4 flex-shrink-0"> {/* Wrapper for status and button */}
-                    <div className="text-sm text-[var(--accent-primary)]/80">
+                <div className="flex w-full flex-shrink-0 items-center justify-between gap-2 px-2 md:w-auto md:gap-4 md:px-0">
+                    <Link href="/" prefetch={false} className="inline-flex min-h-11 min-w-11 items-center text-sm text-cyan-300 md:hidden">Home</Link>
+                    <div role="status" data-ann-process-status className="text-sm text-[var(--accent-primary)]/80">
                         <span className={annProcessStatus.tone === 'ready' ? 'text-green-400' : annProcessStatus.tone === 'loading' ? 'text-yellow-400 animate-pulse' : 'animate-pulse'}>
                             {annProcessStatus.text}
                         </span>
@@ -3621,7 +3633,7 @@ export default function ANNPage() {
                      {/* About Text Link */}
                     <span
                         onClick={handleToggleAboutDialog}
-                        className="text-[var(--accent-primary)] hover:text-cyan-400 cursor-pointer text-sm whitespace-nowrap mr-4"
+                        className="inline-flex min-h-11 items-center text-[var(--accent-primary)] hover:text-cyan-400 cursor-pointer text-sm whitespace-nowrap md:mr-4"
                         role="button" // Accessibility
                         tabIndex={0}  // Accessibility
                         onKeyDown={(e) => {
@@ -3813,8 +3825,9 @@ export default function ANNPage() {
                                              aria-controls={`ann-workspace-page-${tab.id}`}
                                              aria-selected={workspacePage === tab.id}
                                              tabIndex={workspacePage === tab.id ? 0 : -1}
+                                             aria-label={tab.label}
                                              title={tab.label}
-                                             className={`flex min-h-10 min-w-10 items-center justify-center gap-1.5 px-2 text-[10px] transition-colors sm:min-h-9 sm:min-w-0 sm:px-3 sm:text-xs ${workspacePage === tab.id ? 'bg-cyan-400/15 text-cyan-200' : 'text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]'}`}
+                                             className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2 text-[10px] transition-colors sm:min-h-9 sm:min-w-0 sm:px-1 sm:text-[11px] lg:px-3 lg:text-xs ${workspacePage === tab.id ? 'bg-cyan-400/15 text-cyan-200' : 'text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]'}`}
                                              onClick={() => setWorkspacePage(tab.id)}
                                              onKeyDown={(event) => {
                                                  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') return;
@@ -3830,7 +3843,7 @@ export default function ANNPage() {
                                              }}
                                              data-ann-workspace-tab={tab.id}
                                          >
-                                             <Icon className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                                             <Icon className="h-4 w-4 flex-shrink-0 sm:max-lg:hidden" aria-hidden="true" />
                                              <span className="hidden sm:inline">{tab.label}</span>
                                          </button>
                                      );

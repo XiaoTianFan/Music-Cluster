@@ -16,7 +16,7 @@ test('ModeSwitchLink points Cluster mode to ANN mode', () => {
 test('ModeSwitchLink points ANN mode to Cluster mode', () => {
   const html = renderToStaticMarkup(React.createElement(ModeSwitchLink, { currentMode: 'ann' }));
 
-  assert.match(html, /href="\/"/);
+  assert.match(html, /href="\/cluster"/);
   assert.match(html, /aria-label="Switch to Cluster mode"/);
   assert.match(html, /data-mode-switch-to="cluster"/);
 });

@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "kind": "musiccluster-ann-trained-model",
+  "exportedAt": "2026-12-29T20:24:31.462Z",
+  "portabilityNote": "This file contains ANN model topology, weights, and pipeline metadata. It does not contain uploaded audio bytes; uploaded songs may still need reattachment for new feature extraction.",
+  "training": {
+    "inputKind": "processed",
+    "selectedFeatureIds": [
+      "rhythm"
+    ],
+    "inputDimension": 1,
+    "labeledSongCount": 10,
+    "classCount": 2,
+    "labelCounts": [
+      {
+        "label": "Slow",
+        "count": 6
+      },
+      {
+        "label": "Fast",
+        "count": 4
+      }
+    ],
+    "warnings": [
+      {
+        "code": "small-training-set",
+        "message": "Only 10 labeled songs are available. Treat accuracy as exploratory until there are at least 12 labeled songs."
+      },
+      {
+        "code": "under-sampled-labels",
+        "message": "Some labels have fewer than 5 songs: Fast (4). Per-label metrics may be unstable."
+      }
+    ],
+    "hiddenLayers": 1,
+    "nodesPerLayer": [
+      8
+    ],
+    "activation": "relu",
+    "optimizer": "adam",
+    "learningRate": 0.01,
+    "epochs": 24,
+    "splitRatio": 0.8,
+    "validationRatio": 0.19999999999999996,
+    "batchSize": 2,
+    "seed": 4242,
+    "finalLoss": 0.028640611097216606,
+    "finalAccuracy": 1
+  },
+  "pipeline": {
+    "inputKind": "processed",
+    "selectedFeatureIds": [
+      "rhythm"
+    ],
+    "rawStructure": {
+      "featureKeys": [
+        "bpm"
+      ],
+      "keyValues": [],
+      "scaleValues": [],
+      "arrayLengths": {},
+      "columnLabels": [
+        "bpm"
+      ],
+      "isOHEColumn": [
+        false
+      ]
+    },
+    "rawMatrix": {
+      "vectors": [
+        [
+          128.54820251464844
+        ],
+        [
+          123.18069458007812
+        ],
+        [
+          88.12538146972656
+        ],
+        [
+          76.10816955566406
+        ],
+        [
+          109.82717895507812
+        ],
+        [
+          154.9639129638672
+        ],
+        [
+          94.0360336303711
+        ],
+        [
+          107.2287368774414
+        ],
+        [
+          129.45335388183594
+        ],
+        [
+          152.257080078125
+        ],
+        [
+          152.0263671875
+        ],
+        [
+          113.0564956665039
+        ],
+        [
+          83.12953186035156
+        ],
+        [
+          133.33071899414062
+        ],
+        [
+          125.81363677978516
+        ],
+        [
+          91.1896743774414
+        ],
+        [
+          117.29632568359375
+        ],
+        [
+          122.91667938232422
+        ],
+        [
+          127.08704376220703
+        ],
+        [
+          99.54033660888672
+        ],
+        [
+          162.36734008789062
+        ],
+        [
+          128.59002685546875
+        ],
+        [
+          119.75253295898438
+        ],
+        [
+          108.06379699707031
+        ],
+        [
+          111.3519515991211
+        ]
+      ],
+      "songIds": [
+        "/audio/Excerpt_Tchaikovsky - Nutcracker March_Piano Solo.mp3",
+        "/audio/Excerpt_Yes - Roundabout.mp3",
+        "/audio/Excerpt_Grover Washington, Jr.-Bill Withers - Just the Two of Us.mp3",
+        "/audio/Excerpt_Eric Clapton - Autumn Leaves.mp3",
+        "/audio/Excerpt_Frank Sinatra - Fly Me To The Moon.mp3",
+        "/audio/Excerpt_Genesis - Firth of Fifth.mp3",
+        "/audio/Excerpt_Mariya Takeuchi - Plastic Love.mp3",
+        "/audio/Excerpt_Michael Jackson - Billie Jean.mp3",
+        "/audio/Excerpt_Queen - Bohemian Rhapsody.mp3",
+        "/audio/Excerpt_Rachmaninov - Symphony No. 2 Op. 27 III. Adagio Adagio.mp3",
+        "/audio/Excerpt_The Beatles - Abbey Road_Come Together.mp3",
+        "/audio/Excerpt_Yasuha - Flyday Chinatown.mp3",
+        "/audio/Excerpt_B.B. King - The Thrill Is Gone.mp3",
+        "/audio/Excerpt_Dvorak - Symphony No. 9 (From the New World)_Movement 4.mp3",
+        "/audio/Excerpt_King Crimson - The Court of the Crimson King.mp3",
+        "/audio/Excerpt_Richard Wagner - Ride of the Valkyries.mp3",
+        "/audio/Excerpt_Chopin - Nocturne op.9 No.2.mp3",
+        "/audio/Excerpt_Debussy - Clair De Lune.mp3",
+        "/audio/Excerpt_Michael Jaskson - Beat It.mp3",
+        "/audio/Excerpt_Miki Matsubara - Stay With Me.mp3",
+        "/audio/Excerpt_Schubert - Piano Sonata_D845.mp3",
+        "/audio/Excerpt_Schubert-Liszt - Erlkoenig.mp3",
+        "/audio/Excerpt_Stan Getz - The Girl From Ipanema.mp3",
+        "/audio/Excerpt_Tatsuro Yamashita - Christmas Eve.mp3",
+        "/audio/Excerpt_Oscar Peterson - Tea For Two.mp3"
+      ],
+      "isOHEColumn": [
+        false
+      ],
+      "columnLabels": [
+        "bpm"
+      ]
+    },
+    "processingStats": {
+      "method": "standardize",
+      "isOHEColumn": [
+        false
+      ],
+      "means": [
+        118.36964813232422
+      ],
+      "stdDevs": [
+        22.179195536400236
+      ]
+    },
+    "reduction": null,
+    "labelMap": {
+      "Slow": 0,
+      "Fast": 1
+    },
+    "songIds": [
+      "/audio/Excerpt_Tchaikovsky - Nutcracker March_Piano Solo.mp3",
+      "/audio/Excerpt_Yes - Roundabout.mp3",
+      "/audio/Excerpt_Grover Washington, Jr.-Bill Withers - Just the Two of Us.mp3",
+      "/audio/Excerpt_Eric Clapton - Autumn Leaves.mp3",
+      "/audio/Excerpt_Frank Sinatra - Fly Me To The Moon.mp3",
+      "/audio/Excerpt_Genesis - Firth of Fifth.mp3",
+      "/audio/Excerpt_Mariya Takeuchi - Plastic Love.mp3",
+      "/audio/Excerpt_Michael Jackson - Billie Jean.mp3",
+      "/audio/Excerpt_Queen - Bohemian Rhapsody.mp3",
+      "/audio/Excerpt_Rachmaninov - Symphony No. 2 Op. 27 III. Adagio Adagio.mp3",
+      "/audio/Excerpt_The Beatles - Abbey Road_Come Together.mp3",
+      "/audio/Excerpt_Yasuha - Flyday Chinatown.mp3",
+      "/audio/Excerpt_B.B. King - The Thrill Is Gone.mp3",
+      "/audio/Excerpt_Dvorak - Symphony No. 9 (From the New World)_Movement 4.mp3",
+      "/audio/Excerpt_King Crimson - The Court of the Crimson King.mp3",
+      "/audio/Excerpt_Richard Wagner - Ride of the Valkyries.mp3",
+      "/audio/Excerpt_Chopin - Nocturne op.9 No.2.mp3",
+      "/audio/Excerpt_Debussy - Clair De Lune.mp3",
+      "/audio/Excerpt_Michael Jaskson - Beat It.mp3",
+      "/audio/Excerpt_Miki Matsubara - Stay With Me.mp3",
+      "/audio/Excerpt_Schubert - Piano Sonata_D845.mp3",
+      "/audio/Excerpt_Schubert-Liszt - Erlkoenig.mp3",
+      "/audio/Excerpt_Stan Getz - The Girl From Ipanema.mp3",
+      "/audio/Excerpt_Tatsuro Yamashita - Christmas Eve.mp3",
+      "/audio/Excerpt_Oscar Peterson - Tea For Two.mp3"
+    ],
+    "inputDimension": 1
+  },
+  "modelInput": {
+    "inputKind": "processed",
+    "songIds": [
+      "/audio/Excerpt_Tchaikovsky - Nutcracker March_Piano Solo.mp3",
+      "/audio/Excerpt_Yes - Roundabout.mp3",
+      "/audio/Excerpt_Grover Washington, Jr.-Bill Withers - Just the Two of Us.mp3",
+      "/audio/Excerpt_Eric Clapton - Autumn Leaves.mp3",
+      "/audio/Excerpt_Frank Sinatra - Fly Me To The Moon.mp3",
+      "/audio/Excerpt_Genesis - Firth of Fifth.mp3",
+      "/audio/Excerpt_Mariya Takeuchi - Plastic Love.mp3",
+      "/audio/Excerpt_Michael Jackson - Billie Jean.mp3",
+      "/audio/Excerpt_Queen - Bohemian Rhapsody.mp3",
+      "/audio/Excerpt_Rachmaninov - Symphony No. 2 Op. 27 III. Adagio Adagio.mp3",
+      "/audio/Excerpt_The Beatles - Abbey Road_Come Together.mp3",
+      "/audio/Excerpt_Yasuha - Flyday Chinatown.mp3",
+      "/audio/Excerpt_B.B. King - The Thrill Is Gone.mp3",
+      "/audio/Excerpt_Dvorak - Symphony No. 9 (From the New World)_Movement 4.mp3",
+      "/audio/Excerpt_King Crimson - The Court of the Crimson King.mp3",
+      "/audio/Excerpt_Richard Wagner - Ride of the Valkyries.mp3",
+      "/audio/Excerpt_Chopin - Nocturne op.9 No.2.mp3",
+      "/audio/Excerpt_Debussy - Clair De Lune.mp3",
+      "/audio/Excerpt_Michael Jaskson - Beat It.mp3",
+      "/audio/Excerpt_Miki Matsubara - Stay With Me.mp3",
+      "/audio/Excerpt_Schubert - Piano Sonata_D845.mp3",
+      "/audio/Excerpt_Schubert-Liszt - Erlkoenig.mp3",
+      "/audio/Excerpt_Stan Getz - The Girl From Ipanema.mp3",
+      "/audio/Excerpt_Tatsuro Yamashita - Christmas Eve.mp3",
+      "/audio/Excerpt_Oscar Peterson - Tea For Two.mp3"
+    ],
+    "vectors": [
+      [
+        0.45892351531052145
+      ],
+      [
+        0.21691708519626315
+      ],
+      [
+        -1.3636322657853446
+      ],
+      [
+        -1.9054558812695037
+      ],
+      [
+        -0.38515685400880706
+      ],
+      [
+        1.6499365259431926
+      ],
+      [
+        -1.0971369300575884
+      ],
+      [
+        -0.5023135864688364
+      ],
+      [
+        0.49973434479718953
+      ],
+      [
+        1.5278927448105648
+      ],
+      [
+        1.5174905239434302
+      ],
+      [
+        -0.23955568889324347
+      ],
+      [
+        -1.588881626213042
+      ],
+      [
+        0.6745542613239726
+      ],
+      [
+        0.3356293349433686
+      ],
+      [
+        -1.2254715780955785
+      ],
+      [
+        -0.048393209166172915
+      ],
+      [
+        0.20501335328134282
+      ],
+      [
+        0.39304381511835845
+      ],
+      [
+        -0.8489627810231012
+      ],
+      [
+        1.9837370513893486
+      ],
+      [
+        0.46080926183147486
+      ],
+      [
+        0.06235054036971653
+      ],
+      [
+        -0.46466298195261685
+      ],
+      [
+        -0.31640897532490575
+      ]
+    ]
+  },
+  "labelAssignments": {
+    "assignedSongCount": 10,
+    "namedLists": {
+      "Slow": [
+        "/audio/Excerpt_Eric Clapton - Autumn Leaves.mp3",
+        "/audio/Excerpt_B.B. King - The Thrill Is Gone.mp3",
+        "/audio/Excerpt_Grover Washington, Jr.-Bill Withers - Just the Two of Us.mp3",
+        "/audio/Excerpt_Richard Wagner - Ride of the Valkyries.mp3",
+        "/audio/Excerpt_Mariya Takeuchi - Plastic Love.mp3",
+        "/audio/Excerpt_Miki Matsubara - Stay With Me.mp3"
+      ],
+      "Fast": [
+        "/audio/Excerpt_The Beatles - Abbey Road_Come Together.mp3",
+        "/audio/Excerpt_Rachmaninov - Symphony No. 2 Op. 27 III. Adagio Adagio.mp3",
+        "/audio/Excerpt_Genesis - Firth of Fifth.mp3",
+        "/audio/Excerpt_Schubert - Piano Sonata_D845.mp3"
+      ]
+    }
+  },
+  "outputLabels": [
+    "Slow",
+    "Fast"
+  ],
+  "model": {
+    "modelTopology": {
+      "class_name": "Sequential",
+      "config": {
+        "name": "sequential_1",
+        "layers": [
+          {
+            "class_name": "Dense",
+            "config": {
+              "units": 8,
+              "activation": "relu",
+              "use_bias": true,
+              "kernel_initializer": {
+                "class_name": "VarianceScaling",
+                "config": {
+                  "scale": 1,
+                  "mode": "fan_avg",
+                  "distribution": "normal",
+                  "seed": null
+                }
+              },
+              "bias_initializer": {
+                "class_name": "Zeros",
+                "config": {}
+              },
+              "kernel_regularizer": null,
+              "bias_regularizer": null,
+              "activity_regularizer": null,
+              "kernel_constraint": null,
+              "bias_constraint": null,
+              "name": "hidden_1",
+              "trainable": true,
+              "batch_input_shape": [
+                null,
+                1
+              ],
+              "dtype": "float32"
+            }
+          },
+          {
+            "class_name": "Dense",
+            "config": {
+              "units": 2,
+              "activation": "softmax",
+              "use_bias": true,
+              "kernel_initializer": {
+                "class_name": "VarianceScaling",
+                "config": {
+                  "scale": 1,
+                  "mode": "fan_avg",
+                  "distribution": "normal",
+                  "seed": null
+                }
+              },
+              "bias_initializer": {
+                "class_name": "Zeros",
+                "config": {}
+              },
+              "kernel_regularizer": null,
+              "bias_regularizer": null,
+              "activity_regularizer": null,
+              "kernel_constraint": null,
+              "bias_constraint": null,
+              "name": "output",
+              "trainable": true
+            }
+          }
+        ]
+      },
+      "keras_version": "tfjs-layers 4.22.0",
+      "backend": "tensor_flow.js"
+    },
+    "weightSpecs": [
+      {
+        "name": "hidden_1/kernel",
+        "shape": [
+          1,
+          8
+        ],
+        "dtype": "float32"
+      },
+      {
+        "name": "hidden_1/bias",
+        "shape": [
+          8
+        ],
+        "dtype": "float32"
+      },
+      {
+        "name": "output/kernel",
+        "shape": [
+          8,
+          2
+        ],
+        "dtype": "float32"
+      },
+      {
+        "name": "output/bias",
+        "shape": [
+          2
+        ],
+        "dtype": "float32"
+      }
+    ],
+    "weightDataBase64": "CwYOvhxRij+bC0+/GZhGv4xdLL20ZAS/ZtkrP+13b78jrn6+MhENP3fJAj84w8I+wffnvWS5Mb4xoXI+TeurPm19sL3HHmE+1X1wv6Ttqz4qgiI/6v9zvi2rez8p8y6/jIZEPtOBxL7SgMa+hswPvzXRQL9OTQi+p0CvPs2Fer6015I8tNeSvA==",
+    "weightDataByteLength": 136,
+    "format": "layers-model",
+    "generatedBy": "TensorFlow.js tfjs-layers v4.22.0",
+    "convertedBy": null
+  },
+  "comparisonRun": {
+    "id": "ann-advance-training-1798575865149-32",
+    "runNumber": 1,
+    "trainedAt": "2026-12-29T20:24:26.265Z",
+    "inputKind": "processed",
+    "inputDimension": 1,
+    "selectedFeatureIds": [
+      "rhythm"
+    ],
+    "trainingAccuracy": 1,
+    "trainingLoss": 0.028640611097216606,
+    "datasetAccuracy": null,
+    "datasetCorrectPredictions": null,
+    "datasetTotalSongs": null,
+    "majorityBaselineAccuracy": null,
+    "majorityBaselineDelta": null,
+    "validationAccuracy": null,
+    "validationCorrectPredictions": null,
+    "validationTotalPredictions": null,
+    "validationFoldCount": null,
+    "validationLowConfidenceCount": null,
+    "reviewStatus": "unreviewed",
+    "note": "",
+    "warningCodes": [
+      "small-training-set",
+      "under-sampled-labels"
+    ],
+    "checkpointKind": "completed",
+    "modelEpoch": 24,
+    "executionMode": "automatic",
+    "trainingPhase": "epoch-complete"
+  }
+}

@@ -41,6 +41,7 @@ export interface TrainPayload {
   batchSize: number;
   splitRatio: number;
   seed?: number;
+  songIds?: string[];
   activationSampleSongId?: string;
   executionMode?: AnnTrainingExecutionMode;
   managedExecution?: boolean;
@@ -87,7 +88,8 @@ interface TrainingSession {
   completedEpochs: number;
   targetEpochs: number;
   mode: AnnTrainingExecutionMode;
-  activationSampleSongId?: string;
+  trainSongIds: Array<string | undefined>;
+  activationSampleIndex: number;
   stepBatchIndex: number;
   stepPhaseIndex: number;
   stepActivationSnapshot: ActivationSnapshot | null;
@@ -222,7 +224,7 @@ function validateExplicitValidationRows({
     }
     if (labelMap[label] === undefined) throw new Error(`Unknown validation label "${label}" is missing from labelMap.`);
   }
-  return vectors.map((vector, index) => ({ vector, label: labels[index] }));
+  return vectors.map((vector, index) => ({ vector, label: labels[index], sourceIndex: index }));
 }
 
 function summarizeValues(name: string, values: number[]): ActivationLayerSnapshot {
@@ -318,10 +320,16 @@ function shouldEmitAutomaticSnapshot(session: TrainingSession): boolean {
   return session.completedEpochs === 1 || session.completedEpochs % interval === 0;
 }
 
-function getBatch(session: TrainingSession): { vectors: number[][]; labelIndices: number[] } {
+function getTrainingProbe(model: tf.LayersModel, session: TrainingSession, epoch: number) {
+  const index = session.activationSampleIndex;
+  return getActivationSnapshot(model, session.trainVectors[index], epoch, session.trainSongIds[index]);
+}
+
+function getBatch(session: TrainingSession) {
   const start = session.stepBatchIndex * session.batchSize;
   const end = Math.min(session.trainVectors.length, start + session.batchSize);
   return {
+    songId: session.trainSongIds[start],
     vectors: session.trainVectors.slice(start, end),
     labelIndices: session.trainLabelIndices.slice(start, end),
   };
@@ -410,15 +418,19 @@ export class MlpWorkerController {
     this.dispose();
     const {
       vectors, labels, config, labelMap, trainIterations, batchSize, splitRatio, seed,
-      activationSampleSongId, validationVectors, validationLabels,
+      activationSampleSongId, songIds, validationVectors, validationLabels,
     } = payload;
     if (!config || !labelMap || !trainIterations || !batchSize || !splitRatio) throw new Error('Invalid training parameters.');
 
     const validation = validateTrainingRows(vectors, labels, labelMap);
+    if (songIds !== undefined && (!Array.isArray(songIds) || songIds.length !== vectors.length ||
+        songIds.some(id => typeof id !== 'string' || !id.trim()))) {
+      throw new Error('Provide one song ID per training vector.');
+    }
     const hasExplicitValidationRows = validationVectors !== undefined || validationLabels !== undefined;
     const { trainPairs, validationPairs } = hasExplicitValidationRows
       ? {
-          trainPairs: vectors.map((vector, index) => ({ vector, label: labels[index] })),
+          trainPairs: vectors.map((vector, index) => ({ vector, label: labels[index], sourceIndex: index })),
           validationPairs: validateExplicitValidationRows({
             vectors: validationVectors,
             labels: validationLabels,
@@ -434,6 +446,14 @@ export class MlpWorkerController {
     this.outputLabels = validation.outputLabels;
     this.trainedModel = createModel(validation.inputDimension, validation.numClasses, config);
     const trainVectors = trainPairs.map(pair => [...pair.vector]);
+    // A stratified split changes row order. Follow the requested probe if it is
+    // still in the training fold. Legacy requests only identify input row zero.
+    const trainSongIds = trainPairs.map(({ sourceIndex }) =>
+      songIds?.[sourceIndex] ?? (sourceIndex === 0 ? activationSampleSongId : undefined)
+    );
+    const activationSampleIndex = activationSampleSongId
+      ? Math.max(0, trainSongIds.indexOf(activationSampleSongId))
+      : 0;
     const trainLabelIndices = trainPairs.map(pair => labelMap[pair.label]);
     const validationVectorsCopy = validationPairs.map(pair => [...pair.vector]);
     const validationLabelIndices = validationPairs.map(pair => labelMap[pair.label]);
@@ -448,7 +468,8 @@ export class MlpWorkerController {
       completedEpochs: 0,
       targetEpochs: trainIterations,
       mode: payload.executionMode ?? 'automatic',
-      activationSampleSongId,
+      trainSongIds,
+      activationSampleIndex,
       stepBatchIndex: 0,
       stepPhaseIndex: 0,
       stepActivationSnapshot: null,
@@ -491,12 +512,7 @@ export class MlpWorkerController {
     const model = this.trainedModel;
     const session = this.trainingSession;
     if (!model || !session) throw new Error('Training session is missing.');
-    const activationSnapshot = await getActivationSnapshot(
-      model,
-      session.trainVectors[0],
-      epoch,
-      session.activationSampleSongId
-    );
+    const activationSnapshot = await getTrainingProbe(model, session, epoch);
     const modelStateSnapshot = await getModelStateSnapshot(model, epoch);
     postMessage({
       type: 'trainingSessionReady',
@@ -573,7 +589,7 @@ export class MlpWorkerController {
       return true;
     }
     if (shouldEmitAutomaticSnapshot(session)) {
-      const activationSnapshot = await getActivationSnapshot(model, session.trainVectors[0], session.completedEpochs, session.activationSampleSongId);
+      const activationSnapshot = await getTrainingProbe(model, session, session.completedEpochs);
       const modelStateSnapshot = await getModelStateSnapshot(model, session.completedEpochs, 'epoch-complete');
       postMessage({ type: 'trainingSnapshot', payload: { activationSnapshot, modelStateSnapshot } });
       postMessage({
@@ -611,7 +627,7 @@ export class MlpWorkerController {
     let phaseSnapshot: AnnTrainingPhaseSnapshot;
 
     if (session.stepPhaseIndex === inputPhaseIndex) {
-      session.stepActivationSnapshot = await getActivationSnapshot(model, sampleVector, epoch, session.activationSampleSongId);
+      session.stepActivationSnapshot = await getActivationSnapshot(model, sampleVector, epoch, batch.songId);
       postMessage({
         type: 'trainingSnapshot',
         payload: {
@@ -664,7 +680,7 @@ export class MlpWorkerController {
       }
       const after = await getModelStateSnapshot(model, session.completedEpochs, 'update');
       const meanAbsoluteWeightDelta = getMeanAbsoluteWeightDelta(before, after);
-      const activationSnapshot = await getActivationSnapshot(model, sampleVector, epoch, session.activationSampleSongId);
+      const activationSnapshot = await getActivationSnapshot(model, sampleVector, epoch, batch.songId);
       postMessage({ type: 'trainingSnapshot', payload: { activationSnapshot, modelStateSnapshot: after } });
       phaseSnapshot = {
         phase: 'update', label: 'Apply optimizer update',
@@ -725,7 +741,7 @@ export class MlpWorkerController {
     const session = this.trainingSession;
     if (!model || !session) throw new Error('Training session is missing.');
     const metrics = completedMetrics ?? await this.evaluateMetrics();
-    const activationSnapshot = await getActivationSnapshot(model, session.trainVectors[0], session.completedEpochs, session.activationSampleSongId);
+    const activationSnapshot = await getTrainingProbe(model, session, session.completedEpochs);
     const modelStateSnapshot = await getModelStateSnapshot(model, session.completedEpochs, 'epoch-complete');
     postMessage({
       type: 'trainingComplete',

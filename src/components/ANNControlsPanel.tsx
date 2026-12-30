@@ -1105,6 +1105,11 @@ const ANNControlsPanel: React.FC<ANNControlsPanelProps> = ({
                         <div className="space-y-3 border-t border-[var(--foreground)]/25 pt-3 text-xs" data-ann-training-portability="true">
                             <div className="space-y-2">
                                 <span className="font-semibold text-[var(--text-primary)]">Trained model portability</span>
+                                {canExportTrainedModel && (
+                                    <p className="leading-snug">
+                                        Export your trained model before leaving the studio. Saved labels do not include the weights.
+                                    </p>
+                                )}
                                 <div className="grid grid-cols-2 gap-2">
                                     <Button
                                         onClick={onExportTrainedModel}

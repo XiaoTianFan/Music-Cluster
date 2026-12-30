@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.983 line:2%
+[Pulsing synth]
+Music Cluster
+
+00:00:03.000 --> 00:00:05.117 line:2%
+25 songs by tempo
+
+00:00:05.133 --> 00:00:07.683 line:1%
+[Click] Three groups
+6, 15 and 4 songs
+
+00:00:07.700 --> 00:00:10.533 line:1%
+[Click] Four groups
+5, 7, 9 and 4
+
+00:00:10.550 --> 00:00:13.600 line:0%
+Still 76.11 BPM.
+
+00:00:15.167 --> 00:00:16.817 line:2%
+[Click] Extract MFCCs.
+
+00:00:16.833 --> 00:00:19.150 line:1%
+[Beat builds]
+Standardize 26 features.
+
+00:00:19.167 --> 00:00:22.083 line:1%
+[Low rush] PCA
+maps each song to 2D.
+
+00:00:22.100 --> 00:00:23.983 line:1%
+Each dot is a song.
+
+00:00:24.000 --> 00:00:27.617 line:1%
+[Clicks] Step through
+K-means clustering.
+
+00:00:27.633 --> 00:00:30.117 line:1%
+After five steps
+5, 12 and 8 songs
+
+00:00:30.133 --> 00:00:32.917 line:0%
+Drag Autumn Leaves
+into Slow.
+
+00:00:32.933 --> 00:00:34.167 line:0%
+6 Slow, 4 Fast.
+
+00:00:36.400 --> 00:00:40.517 line:0%
+[Low click] Train on tempo alone.
+
+00:00:40.533 --> 00:00:43.933 line:2%
+Slow scores 99.82%
+on a training song.
+
+00:00:44.367 --> 00:00:47.900 line:2%
+[Music fades] Open
+musicmircluster.com

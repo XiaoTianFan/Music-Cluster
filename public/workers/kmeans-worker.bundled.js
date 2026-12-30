@@ -134538,7 +134538,7 @@ const updateCentroids = async (data, assignments, k, oldCentroids) => {
     return newCentroidsTensor;
 };
 // --- Main Message Handler ---
-self.onmessage = async (event) => {
+const handleMessage = async (event) => {
     var _a, _b, _c, _d;
     console.log('[KMeans Worker] Received message:', event.data.type);
     const { type } = event.data;
@@ -134884,7 +134884,7 @@ self.onmessage = async (event) => {
     console.warn('[KMeans Worker] Received unknown message type:', type);
 };
 // --- Generic Error Handler ---
-self.onerror = (error) => {
+const handleWorkerError = (error) => {
     const errorMessage = (error instanceof Error) ? error.message : (typeof error === 'string' ? error : 'Unknown worker error');
     console.error('[KMeans Worker] Unhandled error:', error);
     // Dispose tensors individually after null checks (Corrected)
@@ -134897,6 +134897,14 @@ self.onerror = (error) => {
     currentCentroidsTensor = null;
     isTrainingInitialized = false;
     postMsg({ type: 'kmeansError', payload: { error: `Unhandled worker error: ${errorMessage}` } });
+};
+self.onerror = handleWorkerError;
+// Worker callbacks can overlap at booleanMaskAsync. Finish each update before
+// reading its centroids or disposing them for the next command.
+let pending = Promise.resolve();
+self.onmessage = (event) => {
+    pending = pending.then(() => handleMessage(event)).catch(handleWorkerError);
+    return pending;
 };
 console.log('[KMeans Worker] Worker setup complete for manual K-Means. Waiting for messages...');
 

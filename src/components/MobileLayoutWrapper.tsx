@@ -1,5 +1,6 @@
 'use client'; // << This component handles client-side logic
 
+import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown'; // << Import react-markdown
 import { usePathname } from 'next/navigation';
@@ -101,12 +102,13 @@ const MobileLayoutWrapper: React.FC<MobileLayoutWrapperProps> = ({ children }) =
           >
               {/* Original Content */}
               <div className="relative z-0"> {/* Content wrapper, relative z-index no longer strictly needed */}
-                  <h1 className="text-xl font-bold mb-3">Desktop Recommended</h1>
+                  <h1 className="text-xl font-bold mb-3">Cluster Studio</h1>
                   <p className="text-base">
-                  This application is designed for optimal viewing and interaction on a desktop display.
+                  Open the full studio on a wide desktop display. On this screen you can group 25 songs by tempo or train a neural network.
                   </p>
                   <p className="text-xs mt-3 text-gray-400">
-                  Mobile layout is not supported.
+                  <Link className="mt-2 flex min-h-11 items-center justify-center text-sm text-cyan-300 underline" prefetch={false} href="/#demo">Try the mobile demo</Link>
+                  <Link className="flex min-h-11 items-center justify-center text-sm text-cyan-300 underline" prefetch={false} href="/ann">Open Neural Studio</Link>
                   </p>
               </div>
           </div>

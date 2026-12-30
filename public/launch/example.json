@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "namedLists": {
+    "Slow": [
+      "/audio/Excerpt_Eric Clapton - Autumn Leaves.mp3",
+      "/audio/Excerpt_B.B. King - The Thrill Is Gone.mp3",
+      "/audio/Excerpt_Grover Washington, Jr.-Bill Withers - Just the Two of Us.mp3",
+      "/audio/Excerpt_Richard Wagner - Ride of the Valkyries.mp3",
+      "/audio/Excerpt_Mariya Takeuchi - Plastic Love.mp3",
+      "/audio/Excerpt_Miki Matsubara - Stay With Me.mp3"
+    ],
+    "Fast": [
+      "/audio/Excerpt_The Beatles - Abbey Road_Come Together.mp3",
+      "/audio/Excerpt_Rachmaninov - Symphony No. 2 Op. 27 III. Adagio Adagio.mp3",
+      "/audio/Excerpt_Genesis - Firth of Fifth.mp3",
+      "/audio/Excerpt_Schubert - Piano Sonata_D845.mp3"
+    ]
+  },
+  "selectedFeatureIds": [
+    "rhythm"
+  ],
+  "processingMethod": "standardize",
+  "useDimensionalityReduction": false,
+  "reductionMethod": "pca",
+  "targetDimensions": 2,
+  "networkConfig": {
+    "hiddenLayers": 1,
+    "nodesPerLayer": [
+      8
+    ],
+    "activation": "relu",
+    "optimizer": "adam",
+    "learningRate": 0.01,
+    "epochs": 24,
+    "splitRatio": 0.8,
+    "randomSeed": 4242,
+    "batchSize": 2
+  }
+}

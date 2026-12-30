@@ -125,6 +125,7 @@ export function createAnnValidationExecutionPlan({
       trainPayload: {
         vectors: trainingRows.rows.map(row => row.vector),
         labels: trainingRows.rows.map(row => row.label),
+        songIds: trainingRows.rows.map(row => row.songId),
         validationVectors: validationRows.rows.map(row => row.vector),
         validationLabels: validationRows.rows.map(row => row.label),
         config: networkConfig.config,

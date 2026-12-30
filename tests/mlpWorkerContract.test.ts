@@ -520,3 +520,100 @@ test('MlpWorkerController exposes every internal phase, full activations, and up
 
   controller.dispose();
 });
+
+const sourceSongIds = ['song-a', 'song-b', 'song-c', 'song-d'];
+
+test('epoch snapshots follow the same selected song after shuffling the training fold', async () => {
+  // With seed 7 the training rows are b, c. The selected song is second.
+  const controller = new MlpWorkerController();
+  const sink = collectMessages();
+  try {
+    await controller.handleMessage({
+      type: 'train', payload: {
+        ...trainingPayload, songIds: sourceSongIds, activationSampleSongId: 'song-c',
+        executionMode: 'epoch', trainIterations: 2,
+      },
+    }, sink.postMessage);
+    for (let epoch = 0; epoch < 2; epoch++) {
+      await controller.handleMessage({ type: 'advanceTraining' }, sink.postMessage);
+    }
+    const epochs: number[] = [];
+    for (const message of sink.messages) {
+      if (message.type === 'trainingSessionReady' || message.type === 'trainingSnapshot' || message.type === 'trainingComplete') {
+        const { activationSnapshot: probe } = message.payload;
+        assert.equal(probe.songId, 'song-c');
+        assert.deepEqual(probe.layers[0].values, [1, 0]);
+        epochs.push(probe.epoch!);
+      }
+    }
+    assert.deepEqual(epochs, [0, 1, 2]);
+  } finally {
+    controller.dispose();
+  }
+});
+
+test('held-out probes fall back to the correct training song or stay anonymous for legacy requests', async () => {
+  for (const songIds of [sourceSongIds, undefined]) {
+    const controller = new MlpWorkerController();
+    const sink = collectMessages();
+    try {
+      await controller.handleMessage({ type: 'train', payload: { ...trainingPayload, songIds } }, sink.postMessage);
+      const complete = sink.messages.find(message => message.type === 'trainingComplete');
+      assert.ok(complete);
+      assert.deepEqual(complete.payload.activationSnapshot.layers[0].values, [0, 1]);
+      assert.equal(complete.payload.activationSnapshot.songId, songIds?.[1]);
+    } finally {
+      controller.dispose();
+    }
+  }
+});
+
+test('stepping associates both forward passes and updates with the song in the current batch', async () => {
+  const controller = new MlpWorkerController();
+  const sink = collectMessages();
+  try {
+    await controller.handleMessage({
+      type: 'train', payload: { ...trainingPayload, songIds: sourceSongIds, batchSize: 1, executionMode: 'step' },
+    }, sink.postMessage);
+    for (let step = 0; step < 10; step++) {
+      await controller.handleMessage({ type: 'advanceTraining' }, sink.postMessage);
+    }
+    const probes = sink.messages.filter(m => m.type === 'trainingSnapshot')
+      .map(m => [m.payload.activationSnapshot.songId, m.payload.activationSnapshot.layers[0].values]);
+    assert.deepEqual(probes, [
+      ['song-b', [0, 1]], ['song-b', [0, 1]],
+      ['song-c', [1, 0]], ['song-c', [1, 0]],
+    ]);
+  } finally {
+    controller.dispose();
+  }
+});
+
+test('explicit validation keeps training song identifiers aligned even with duplicate features', async () => {
+  const controller = new MlpWorkerController();
+  const sink = collectMessages();
+  try {
+    await controller.handleMessage({
+      type: 'train', payload: {
+        ...trainingPayload, vectors: [[0, 0], [0, 1], [1, 0], [0, 1]], songIds: sourceSongIds,
+        activationSampleSongId: 'song-d', validationVectors: [[1, 1]], validationLabels: ['right'],
+      },
+    }, sink.postMessage);
+    const complete = sink.messages.find(message => message.type === 'trainingComplete');
+    assert.ok(complete);
+    assert.equal(complete.payload.activationSnapshot.songId, 'song-d');
+    assert.deepEqual(complete.payload.activationSnapshot.layers[0].values, [0, 1]);
+  } finally {
+    controller.dispose();
+  }
+});
+
+test('rejects an incomplete list of training song identifiers', async () => {
+  const controller = new MlpWorkerController();
+  const sink = collectMessages();
+  await controller.handleMessage({ type: 'train', payload: { ...trainingPayload, songIds: ['song-a'] } }, sink.postMessage);
+  const error = sink.messages.find(m => m.type === 'mlpError');
+  assert.ok(error);
+  assert.match(error.payload.error, /one song ID/);
+  controller.dispose();
+});

@@ -98,7 +98,7 @@ const LabelingPanel: React.FC<LabelingPanelProps> = ({
                     ref={setUnassignedNodeRef}
                     data-ann-drop-list={UNASSIGNED_LIST_ID}
                     style={{ borderColor: isOverUnassigned ? 'var(--accent-primary)' : LABEL_COLUMN_BORDER }}
-                    className={`flex h-full min-h-0 w-80 min-w-80 flex-col rounded border border-dashed p-2 transition-colors duration-150 ${
+                    className={`flex h-full min-h-0 w-80 min-w-0 max-w-full shrink-0 flex-col rounded border border-dashed p-2 transition-colors duration-150 ${
                         isOverUnassigned ? 'bg-[var(--accent-primary)]/10' : ''
                     }`}
                 >

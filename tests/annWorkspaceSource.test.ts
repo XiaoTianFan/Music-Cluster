@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const pageSource = readFileSync(resolve(process.cwd(), 'src/app/ann/page.tsx'), 'utf8');
-const clusterPageSource = readFileSync(resolve(process.cwd(), 'src/app/page.tsx'), 'utf8');
+const clusterPageSource = readFileSync(resolve(process.cwd(), 'src/app/cluster/page.tsx'), 'utf8');
 const logPanelSource = readFileSync(resolve(process.cwd(), 'src/components/LogPanel.tsx'), 'utf8');
 const mobileLayoutSource = readFileSync(resolve(process.cwd(), 'src/components/MobileLayoutWrapper.tsx'), 'utf8');
 const appFooterSource = readFileSync(resolve(process.cwd(), 'src/components/AppFooter.tsx'), 'utf8');

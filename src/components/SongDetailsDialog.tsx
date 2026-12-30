@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { Song, Features } from '../app/page'; 
+import type { Song, Features } from '@/types/cluster';
 import BasePanel from './ui/BasePanel'; 
 import Button from './ui/Button';
 import WaveSurfer from 'wavesurfer.js';

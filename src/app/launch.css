@@ -1,0 +1,1323 @@
+/* Next.js keeps shared route styles during client navigation. Limit every rule
+   to the landing page so Plotly can position its own .point and .trace marks.
+   :where() preserves the original specificity of descendant selectors. */
+.launch {
+  --ice: #21dceb;
+  --line: #314852;
+  --edge: clamp(22px, 5.2vw, 154px);
+  --mono: var(--font-geist-mono), monospace;
+  background: #050810;
+  color: #f2f7ff;
+  font:
+    normal 17px/1.5 var(--font-geist-sans),
+    sans-serif;
+  overflow: clip;
+}
+.launch :focus-visible {
+  outline: 3px solid #ffb053;
+  outline-offset: 4px;
+}
+.launch :is(button, a, summary, select) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.launch button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.launch svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
+  flex: none;
+}
+.launch :where(button, .primary, .ghost, .wordmark, .rail a, .git) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.launch button:hover,
+.launch a:hover,
+.launch summary:hover {
+  color: var(--ice);
+}
+:where(.launch) #overview {
+  position: relative;
+  isolation: isolate;
+  min-height: max(660px, 100svh);
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--edge);
+  overflow: hidden;
+  background: #050810;
+}
+:where(.launch) #overview:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(#5487a31c 1px, transparent 1px),
+    linear-gradient(90deg, #5487a31c 1px, transparent 1px);
+  background-size: clamp(50px, 5vw, 120px) clamp(50px, 5vw, 120px);
+  background-position: center;
+  mask-image: radial-gradient(
+    ellipse 75% 67% at 70% 50%,
+    #000 15%,
+    transparent 85%
+  );
+}
+.launch header,
+.launch footer,
+:where(.launch) .rail {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  height: clamp(74px, 9.6svh, 120px);
+  position: relative;
+  z-index: 2;
+}
+.launch .wordmark {
+  font: 600 clamp(17px, 1.5vw, 27px) / 1.2 var(--font-geist-sans);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+:where(.launch) .wordmark svg {
+  width: 1.85em;
+  height: auto;
+  color: var(--ice);
+}
+.launch nav {
+  display: flex;
+  gap: clamp(23px, 3.1vw, 65px);
+  margin: auto;
+  font-size: clamp(14px, 1.08vw, 19px);
+  font-weight: 450;
+}
+.launch nav a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  color: #bbc8d7;
+}
+.launch nav a:hover,
+.launch nav [aria-current] {
+  color: var(--ice);
+}
+.launch .status,
+:where(.launch) .tag,
+:where(.launch) .rail,
+:where(.launch) .reading,
+:where(.launch) .axis,
+:where(.launch) .counts,
+:where(.launch) .counter,
+:where(.launch) .pin {
+  font: 500 12px/1.45 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.launch .status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-right: 1px solid var(--line);
+  padding-right: 24px;
+  color: #b7ced8;
+  font-size: clamp(10px, 0.78vw, 14px);
+}
+:where(.launch) .status:before {
+  content: "";
+  background: var(--ice);
+  height: 6px;
+  width: 6px;
+}
+.launch .git {
+  width: 44px;
+  margin-inline: -10px;
+}
+.launch .git svg {
+  width: 22px;
+  height: 22px;
+}
+.launch .mobile,
+.launch .navToggle {
+  display: none;
+}
+:where(.launch) .flight {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+:where(.launch) .hero {
+  position: relative;
+  z-index: 1;
+  padding: 46px 0 55px;
+  pointer-events: none;
+}
+:where(.launch) .hero :is(h1, p, a, .tag) {
+  pointer-events: auto;
+}
+:where(.launch) .tag {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ice);
+  font-size: clamp(11px, 0.9vw, 18px);
+  letter-spacing: 0.13em;
+}
+:where(.launch) .tag:before {
+  content: "";
+  height: 11px;
+  width: 24px;
+  background: repeating-linear-gradient(
+    115deg,
+    var(--ice) 0 3px,
+    transparent 3px 6px
+  );
+}
+.launch h1,
+.launch h2 {
+  width: fit-content;
+  font-weight: 570;
+  line-height: 0.92;
+  letter-spacing: -0.07em;
+  margin: 0.19em 0 0.23em -0.052em;
+}
+.launch h1 {
+  font-size: clamp(94px, min(9.1vw, 16svh), 238px);
+}
+:where(.launch) .hero h1 em {
+  display: block;
+  color: var(--ice);
+  font-style: normal;
+}
+.launch p {
+  color: #bfcedc;
+  max-width: 39ch;
+  letter-spacing: -0.01em;
+}
+:where(.launch) .hero p {
+  width: 100%;
+  font-size: clamp(18px, 1.45vw, 34px);
+  max-width: 32ch;
+  line-height: 1.51;
+  letter-spacing: -0.014em;
+}
+:where(.launch) .actions {
+  display: flex;
+  gap: 1vw;
+  margin-top: 2.8vw;
+}
+.launch .primary,
+.launch .ghost,
+.launch .counter button:last-child {
+  font: 550 clamp(14px, 1.04vw, 22px) var(--font-geist-sans);
+  letter-spacing: 0.002em;
+  padding: 0 1.65vw;
+  height: clamp(52px, 4vw, 78px);
+  position: relative;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+  background: var(--ice);
+  color: #03131b;
+  isolation: isolate;
+}
+.launch .ghost,
+.launch .counter button:last-child {
+  background: #678394;
+  color: white;
+}
+:where(.launch) .ghost:before,
+:where(.launch) .counter button:last-child:before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: #050b15;
+  clip-path: inherit;
+  z-index: -1;
+}
+.launch .primary:hover {
+  background: white;
+  color: black;
+}
+.launch .ghost:hover {
+  background: var(--ice);
+  color: var(--ice);
+}
+.launch :is(.primary, .ghost):focus-visible {
+  background: #ffb053;
+  color: #060c17;
+}
+.launch .ghost:focus-visible:before {
+  background: #ffb053;
+}
+:where(.launch) .map {
+  position: absolute;
+  inset: 0 -3vw 0 37%;
+  user-select: none;
+}
+:where(.launch) .map canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+:where(.launch) .map canvas:active {
+  cursor: grabbing;
+}
+.launch .firstPose {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px #3fbcf885);
+}
+:where(.launch) .map canvas[data-ready] + .firstPose {
+  display: none;
+}
+:where(.launch) .pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  font-size: clamp(11px, 0.9vw, 18px);
+  padding: 7px 14px;
+  border-left: 2px solid #ff934f;
+  background: #050b17e8;
+  opacity: 0;
+  color: #ffa45f;
+  letter-spacing: 0.06em;
+}
+:where(.launch) .pin span {
+  display: block;
+  color: white;
+  font: 530 clamp(14px, 1.1vw, 22px) var(--font-geist-sans);
+  letter-spacing: -0.012em;
+  max-width: min(17vw, 23ch);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  text-transform: none;
+  margin-bottom: 1px;
+}
+:where(.launch) .freeze {
+  position: absolute;
+  bottom: 12px;
+  right: 3vw;
+  width: 44px;
+  color: #abc6d5;
+}
+:where(.launch) .turnHint {
+  position: absolute;
+  bottom: 12px;
+  right: calc(3vw + 48px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  color: #95b4c5;
+  text-shadow: 0 1px 4px #000;
+  text-transform: uppercase;
+  pointer-events: none;
+  font: 500 clamp(10px, 0.73vw, 14px) var(--mono);
+  letter-spacing: 0.1em;
+}
+:where(.launch) .turnHint svg {
+  width: 15px;
+}
+:where(.launch) .freeze svg {
+  width: 17px;
+}
+.launch .rail,
+.launch footer {
+  height: clamp(72px, 10vh, 110px);
+  border-top: 1px solid var(--line);
+  border-bottom: none;
+  gap: 12px;
+}
+:where(.launch) .rail a {
+  font-size: clamp(11px, 0.9vw, 15px);
+  padding-right: 2vw;
+}
+:where(.launch) .rail a svg {
+  color: var(--ice);
+  width: 18px;
+}
+:where(.launch) .rail strong {
+  font-size: clamp(12px, 0.94vw, 17px);
+  color: var(--ice);
+  padding: 0 1.3vw;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+:where(.launch) .rail strong span {
+  color: #bcd2df;
+}
+:where(.launch) .rail > button {
+  width: 44px;
+  border: 1px solid #4d6976;
+}
+:where(.launch) .rail > button:hover {
+  border-color: var(--ice);
+}
+:where(.launch) .ticks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  position: relative;
+}
+:where(.launch) .ticks:before,
+:where(.launch) .ticks:after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 2px) 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #3d505f 0 1px,
+    transparent 1px calc(100% / 96)
+  );
+  pointer-events: none;
+}
+:where(.launch) .ticks i {
+  height: 10px;
+  width: 1px;
+  background: #6b8794;
+  z-index: 1;
+}
+:where(.launch) .ticks [data-lit="true"] {
+  width: 3px;
+  height: 20px;
+  background: #ffa25d;
+}
+
+.launch .deck,
+.launch footer {
+  width: min(90%, 1460px);
+  margin: auto;
+  padding: clamp(60px, 8vw, 150px) 0;
+  border-top: 1px solid #275362;
+}
+.launch .deck {
+  background: radial-gradient(ellipse closest-side, #00203555, transparent);
+}
+.launch h2 {
+  font-size: clamp(42px, 5.6vw, 100px);
+  margin: 22px 0 32px;
+}
+:where(.launch) #demo {
+  display: grid;
+  grid-template-columns: 37% 60%;
+  gap: 24px 3%;
+  align-items: center;
+}
+:where(.launch) .demoIntro p {
+  margin-bottom: 26px;
+}
+:where(.launch) .demoIntro .primary {
+  /* Keep the two button states and the following stepper aligned. */
+  width: min(100%, 13em);
+}
+:where(.launch) .counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 16px;
+}
+:where(.launch) .counter button {
+  width: 44px;
+  border: 1px solid #517485;
+}
+:where(.launch) .counter button:last-child {
+  width: auto;
+  margin-left: 6px;
+  font-size: 10px;
+  height: 44px;
+  padding: 0 14px;
+}
+:where(.launch) .chart,
+:where(.launch) .bays > article {
+  border: 1px solid #347386;
+  background: #010c14a6;
+  padding: clamp(16px, 2.7vw, 48px);
+}
+:where(.launch) .chart {
+  container: chart / inline-size;
+}
+:where(.launch) .reading,
+.launch h3 {
+  font-size: clamp(13px, 1.2vw, 19px);
+  color: var(--ice);
+  margin-bottom: 20px;
+}
+:where(.launch) .reading span {
+  float: right;
+  color: white;
+}
+:where(.launch) .field {
+  position: relative;
+  height: clamp(190px, 18vw, 340px);
+  border: 1px solid #396573;
+  background:
+    linear-gradient(#112734 1px, transparent 1px),
+    linear-gradient(90deg, #102732 1px, transparent 1px);
+  background-size: 5% 10%;
+}
+:where(.launch) .point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  width: clamp(7px, 0.75vw, 13px);
+  /* WebKit rounds the transform reference box. Size the dot on that
+     grid while keeping its tempo position at subpixel precision. */
+  width: round(nearest, clamp(7px, 0.75vw, 13px), 1px);
+  aspect-ratio: 1;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+  transition: color 0.35s;
+}
+:where(.launch) .tracked {
+  outline: 1px solid white;
+  outline-offset: 4px;
+}
+:where(.launch) .field small {
+  position: absolute;
+  top: 102%;
+  transform: translateX(-50%);
+  font: 12px var(--font-geist-mono);
+}
+:where(.launch) .range {
+  position: absolute;
+  top: 6%;
+  text-align: center;
+  border-bottom: 1px solid currentColor;
+  font: 16px var(--font-geist-mono);
+  transition: opacity 0.3s;
+}
+:where(.launch) .axis {
+  text-align: center;
+  margin: 32px 0 24px;
+  color: #a4c3cf;
+}
+:where(.launch) .counts {
+  display: flex;
+  gap: clamp(6px, 2cqi, 14px);
+  margin-bottom: 18px;
+  letter-spacing: 0.03em;
+  font-size: clamp(11px, 4cqi, 12px);
+}
+:where(.launch) .counts span {
+  /* Five groups still fit on one line on a small phone. */
+  flex: 0 1 8.5em;
+  min-width: 0;
+  white-space: nowrap;
+  container: count / inline-size;
+}
+:where(.launch) .counts small {
+  font: inherit;
+}
+@container count (width < 8.26em) {
+  /* Preserve the unit in the accessible name of the result. */
+  :where(.launch) .counts small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+:where(.launch) .chart label {
+  display: inline-flex;
+  align-items: center;
+  width: calc(100% - 196px);
+}
+:where(.launch) .chart select {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0 8px;
+  padding: 0 8px;
+  font-size: 16px;
+}
+:where(.launch) .chart output {
+  display: inline-block;
+  color: var(--ice);
+  font: 14px var(--font-geist-mono);
+  margin-top: 12px;
+}
+@container chart (width < 34rem) {
+  :where(.launch) .chart label {
+    display: flex;
+    width: 100%;
+  }
+  :where(.launch) .chart select {
+    margin-right: 0;
+  }
+  :where(.launch) .chart output {
+    display: block;
+  }
+}
+:where(.launch) .note {
+  grid-column: 1/-1;
+  color: #a2b8c6;
+}
+:where(.launch) .bays {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3%;
+}
+:where(.launch) .bays > article:hover {
+  border-color: cyan;
+}
+
+.launch .model {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  stroke-width: 1.5;
+}
+.launch h3 {
+  font: 540 clamp(24px, 2.5vw, 43px) var(--font-geist-sans);
+  letter-spacing: -0.038em;
+  color: white;
+}
+:where(.launch) .bays p {
+  margin: 20px 0;
+}
+:where(.launch) .bays small {
+  margin-left: 16px;
+  color: #b9c8d7;
+}
+.launch .movie {
+  position: relative;
+  width: min(100%, 147.55svh);
+  margin: 0 auto;
+  aspect-ratio: 16/9;
+  background: black;
+  border: 1px solid #375e73;
+}
+@media (orientation: landscape) {
+  .launch .movie {
+    max-width: 1280px;
+    border: 0;
+    outline: 1px solid #375e73;
+  }
+}
+.launch .movie video,
+.launch .poster,
+.launch .poster picture,
+.launch .poster img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.launch .poster .primary {
+  position: absolute;
+  left: 5.8%;
+  bottom: 14%;
+}
+.launch .poster:hover .primary {
+  background-color: white;
+}
+@media (orientation: portrait) {
+  .launch .movie {
+    width: min(100%, 44svh);
+    aspect-ratio: 9/16;
+  }
+  .launch .poster .primary {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 9%;
+    white-space: nowrap;
+  }
+}
+.launch .status[data-offline="true"]:before {
+  background: #ffad50;
+  box-shadow: 0 0 12px #ffad50;
+}
+
+:where(.launch) .downloads,
+.launch summary {
+  padding: 14px 0;
+  font-size: 15px;
+}
+:where(.launch) .downloads {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
+:where(.launch) .downloads a {
+  margin-left: 14px;
+  color: var(--ice);
+  text-decoration: underline;
+}
+.launch details {
+  margin-bottom: 26px;
+}
+.launch footer {
+  justify-content: space-between;
+  padding: 0;
+  font-size: 14px;
+}
+@media (max-width: 1050px) {
+  .launch .status {
+    display: none;
+  }
+  .launch header {
+    gap: 18px;
+  }
+  :where(.launch) .hero p {
+    max-width: 35vw;
+  }
+  :where(.launch) .hero {
+    padding: 30px 0;
+  }
+  :where(.launch) .bays small {
+    display: block;
+    margin: 14px 0 0;
+  }
+}
+@media (max-width: 850px), (max-aspect-ratio: 11/10) {
+  :where(.launch) #overview {
+    min-height: 100svh;
+  }
+  .launch .navToggle {
+    display: flex;
+    width: 44px;
+  }
+  .launch header {
+    height: 67px;
+    gap: 10px;
+  }
+  .launch nav {
+    display: none;
+  }
+  .launch nav.opened {
+    display: grid;
+    gap: 8px;
+    position: absolute;
+    top: 66px;
+    left: 0;
+    right: 0;
+    background: #040e18fa;
+    border-bottom: 1px solid cyan;
+    padding: 15px var(--edge);
+  }
+  .launch .git {
+    margin-left: auto;
+    width: 44px;
+  }
+  .launch .wordmark {
+    font-size: clamp(11px, 3.2vw, 18px);
+    gap: 7px;
+  }
+  :where(.launch) .hero {
+    padding: 32px 0 0;
+    margin: 0;
+    width: 100%;
+  }
+  :where(.launch) .flight {
+    display: flex;
+    flex-direction: column;
+  }
+  :where(.launch) .map {
+    position: relative;
+    flex: 1;
+    width: 110%;
+    min-height: min(65vw, 34svh);
+    inset: auto;
+  }
+  :where(.launch) .pin {
+    font-size: 10px;
+    line-height: 1.2;
+    padding: 5px 7px;
+  }
+  :where(.launch) .pin span {
+    font-size: 12px;
+    max-width: 32vw;
+  }
+  :where(.launch) .turnHint {
+    right: calc(4% + 46px);
+    bottom: 0;
+    gap: 6px;
+  }
+  :where(.launch) .freeze {
+    bottom: 0;
+    right: 4%;
+  }
+  .launch .wordmark {
+    font-size: 18px;
+  }
+  :where(.launch) .hero p {
+    max-width: min(35ch, 100%);
+    font-size: clamp(16px, 3.8vw, 22px);
+  }
+  .launch h1 {
+    font-size: min(19vw, 10svh);
+    margin: 14px 0 17px -0.04em;
+  }
+  :where(.launch) .tag {
+    font-size: clamp(10px, 2.5vw, 14px);
+  }
+  :where(.launch) .actions {
+    gap: 12px;
+    margin: 20px 0 0;
+  }
+  .launch .desktop {
+    display: none;
+  }
+  .launch .mobile {
+    display: inline-flex;
+  }
+  .launch .primary,
+  .launch .ghost {
+    font-size: clamp(13px, 3.5vw, 18px);
+    padding: 0 clamp(12px, 4.5vw, 28px);
+    gap: 8px;
+    height: 48px;
+  }
+  .launch .rail {
+    height: 66px;
+    gap: 9px;
+  }
+  :where(.launch) .rail a {
+    width: 44px;
+    padding: 0;
+  }
+  :where(.launch) .rail a span {
+    display: none;
+  }
+  :where(.launch) .rail strong {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  :where(.launch) .ticks {
+    margin: 0 5px;
+  }
+  :where(.launch) .ticks:before,
+  :where(.launch) .ticks:after {
+    display: none;
+  }
+  :where(.launch) #demo,
+  :where(.launch) .bays {
+    grid-template-columns: 100%;
+    gap: 26px;
+  }
+  .launch h2 {
+    font-size: clamp(38px, 9.5vw, 64px);
+  }
+  :where(.launch) .demoIntro br {
+    display: none;
+  }
+  .launch footer {
+    font-size: 12px;
+  }
+  :where(.launch) .chart label,
+  :where(.launch) .downloads,
+  .launch summary {
+    font-size: 14px;
+  }
+  :where(.launch) .reading {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .launch .deck {
+    width: calc(100% - 2 * var(--edge));
+  }
+}
+@media (max-width: 360px) {
+  .launch .rail {
+    gap: 5px;
+  }
+  .launch .wordmark {
+    font-size: 16px;
+  }
+  .launch .primary,
+  .launch .ghost {
+    padding: 0 11px;
+  }
+  .launch .git {
+    margin-right: 0;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  :where(.launch) #overview {
+    min-height: 470px;
+  }
+  :where(.launch) .hero {
+    margin: auto 0;
+    padding: 24px 0;
+  }
+  :where(.launch) .flight {
+    flex-direction: row;
+  }
+  :where(.launch) .map {
+    position: absolute;
+    inset: 0 -3vw 0 40%;
+    width: auto;
+    min-height: 0;
+  }
+  :where(.launch) .hero .tag {
+    font-size: 10px;
+  }
+  .launch .rail {
+    height: 66px;
+  }
+  .launch h1 {
+    font-size: 7.2vw;
+  }
+  :where(.launch) .hero p {
+    max-width: 39vw;
+    font-size: 15px;
+  }
+  .launch .primary,
+  .launch .ghost {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch * {
+    animation: none !important;
+    transition: none !important;
+  }
+  :where(.launch) .turnHint {
+    right: 4%;
+  }
+  .launch .freeze {
+    display: none;
+  }
+}
+:where(.launch) .replicate {
+  margin-top: 30px;
+  border-block: 1px solid #314958;
+  padding: 4px 0;
+}
+.launch .replicate summary {
+  font-size: 17px;
+  color: var(--ice);
+}
+:where(.launch) .replicate p {
+  max-width: 74ch;
+  margin-bottom: 20px;
+}
+:where(.launch) .replicate h3 {
+  margin: 22px 0 7px;
+}
+:where(.launch) .replicate a {
+  color: var(--ice);
+  text-decoration: underline;
+}
+.launch button:focus-visible,
+.launch .counter button:last-child:focus-visible {
+  outline: 3px solid orange;
+}
+.launch .counter button:last-child:focus-visible:before {
+  background: #825219;
+}
+.launch .downloads {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
+:where(.launch) .downloads a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.launch video::cue {
+  background: #010710d9;
+  color: white;
+  font-size: 80%;
+}
+.launch .field {
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.launch .tracked {
+  outline: 2px solid #ffad50;
+  box-shadow: 0 0 16px #ffae62;
+}
+.launch .range {
+  top: 3%;
+}
+.launch .chart select {
+  text-overflow: ellipsis;
+}
+@media (max-width: 385px) {
+  .launch .counter {
+    gap: 5px;
+  }
+  .launch .counter button:last-child {
+    padding: 0 10px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .launch .poster .primary {
+    height: 44px;
+    bottom: 11%;
+  }
+}
+
+.launch .filmStatus {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  pointer-events: none;
+  font: 13px var(--font-geist-mono);
+  color: var(--ice);
+  background: #02070de0;
+  padding: 6px 10px;
+}
+:where(.launch) .guides {
+  position: absolute;
+  pointer-events: none;
+  right: calc(3vw + 22px);
+  top: 25%;
+  height: 50%;
+  width: 12px;
+  background:
+    repeating-linear-gradient(#899caa70 0 1px, transparent 1px 40px) top right /
+      11px 100% no-repeat,
+    repeating-linear-gradient(#78909c48 0 1px, transparent 1px 8px) top right /
+      5px 100% no-repeat;
+  mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+}
+:where(.launch) .mapData {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  right: 3vw;
+  top: 6%;
+  color: #9fbdcd;
+  pointer-events: none;
+  font: 500 clamp(10px, 0.8vw, 16px) var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+:where(.launch) .mapData b {
+  font: inherit;
+  color: var(--ice);
+  border-left: 1px solid var(--line);
+  padding-left: 11px;
+}
+:where(.launch) .mapData i {
+  width: 5px;
+  height: 5px;
+  background: #ff8755;
+  box-shadow:
+    -10px 0 #15ddeb,
+    -20px 0 #9793ff;
+}
+.launch .range .zone {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: clamp(146px, 14vw, 264px);
+  pointer-events: none;
+  opacity: 0.09;
+  background: linear-gradient(currentColor, transparent);
+  transition: opacity 0.25s;
+}
+.launch .chart,
+:where(.launch) .bays > article {
+  position: relative;
+}
+.launch .chart:after,
+:where(.launch) .bays > article:after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -1px;
+  width: 19px;
+  height: 19px;
+  background: linear-gradient(
+    45deg,
+    transparent 47%,
+    #578292 48%,
+    #578292 52%,
+    #050810 53%
+  );
+}
+.launch .bays a:focus-visible {
+  border-color: orange;
+}
+@media (max-width: 850px), (max-aspect-ratio: 11/10) {
+  :where(.launch) .guides,
+  :where(.launch) .mapData {
+    display: none;
+  }
+  :where(.launch) .map canvas:focus-visible {
+    outline-offset: -6px;
+  }
+}
+@media (max-height: 710px) and (orientation: portrait) {
+  :where(.launch) .hero {
+    padding-top: 18px;
+  }
+  .launch header {
+    height: 59px;
+  }
+}
+
+.launch .note {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.launch .note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ice);
+}
+.launch .note a:hover {
+  text-decoration: underline;
+}
+.launch #studios {
+  padding-block: clamp(46px, 8svh, 112px);
+}
+.launch .scatter {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+:where(.launch) .scatter .probe {
+  pointer-events: none;
+}
+:where(.launch) .bays > article:focus-within {
+  border-color: var(--ice);
+}
+:where(.launch) .bays p {
+  text-wrap: pretty;
+}
+:where(.launch) .studies {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 32px;
+}
+:where(.launch) .studies .bays {
+  grid-column: 1/-1;
+}
+:where(.launch) .studies .note {
+  margin-top: 20px;
+}
+:where(.launch) .inspect {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 0;
+}
+:where(.launch) .inspect > div {
+  min-width: 0;
+  max-width: min(680px, calc(100% - 120px));
+  text-align: end;
+  margin-right: 12px;
+}
+:where(.launch) .inspect strong,
+:where(.launch) .inspect span {
+  display: block;
+  white-space: nowrap;
+}
+:where(.launch) .inspect strong {
+  font-size: clamp(17px, 1.5vw, 24px);
+  font-weight: 520;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+:where(.launch) .inspect span {
+  color: #ffaf6f;
+  font: 500 clamp(12px, 0.92vw, 16px) / 1.6 var(--mono);
+  letter-spacing: 0.02em;
+}
+:where(.launch) .inspect button {
+  flex: 0 0 44px;
+  border: 1px solid #4d6976;
+}
+:where(.launch) .inspect button:hover {
+  border-color: var(--ice);
+}
+.launch .bays > article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: #f2f7ff;
+}
+:where(.launch) .bays p {
+  flex: 1;
+}
+.launch .bays h3 {
+  margin: 0 0 10px;
+}
+:where(.launch) .runSource,
+:where(.launch) .readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  font: 500 clamp(12px, 1vw, 17px) / 1.55 var(--mono);
+  color: #aec6d5;
+}
+:where(.launch) .readout {
+  position: relative;
+  color: #cedeeb;
+  padding-bottom: 12px;
+  font-size: clamp(13px, 1.12vw, 19px);
+}
+:where(.launch) .readout b {
+  font-weight: 560;
+}
+:where(.launch) .scores b:first-child {
+  color: #b6b1ff;
+}
+:where(.launch) .scores b:nth-child(2) {
+  color: #ff945c;
+}
+:where(.launch) .scores:before,
+:where(.launch) .scores i {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #ff945c;
+}
+:where(.launch) .scores i {
+  background: #b6b1ff;
+  transform-origin: left;
+  transition: transform 0.38s cubic-bezier(0.54, 0.01, 0.28, 1);
+}
+.launch .model {
+  margin: 20px 0;
+  overflow: visible;
+}
+:where(.launch) .model text {
+  font: 500 22px var(--mono);
+}
+:where(.launch) .model .trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--remaining, 0);
+  transition:
+    stroke-width 0.32s,
+    opacity 0.32s;
+}
+:where(.launch) .model .unit {
+  transition: fill-opacity 0.32s;
+}
+:where(.launch) .model .probe {
+  transition: transform 0.42s cubic-bezier(0.6, 0.01, 0.22, 1);
+}
+@media (max-width: 850px), (max-aspect-ratio: 11/10) {
+  .launch #demo,
+  .launch #studios {
+    padding: 34px 0 30px;
+  }
+  .launch #demo {
+    gap: 16px;
+  }
+  .launch #demo h2,
+  .launch .studies h2 {
+    margin: 14px 0 18px;
+  }
+  :where(.launch) .demoIntro p {
+    margin-bottom: 16px;
+  }
+  :where(.launch) .counter {
+    margin-top: 12px;
+  }
+  :where(.launch) .axis {
+    margin-bottom: 16px;
+  }
+  :where(.launch) .counts {
+    margin-bottom: 12px;
+  }
+  :where(.launch) .studies {
+    display: block;
+  }
+  :where(.launch) .inspect {
+    position: sticky;
+    align-items: flex-start;
+    top: 0;
+    z-index: 2;
+    justify-content: space-between;
+    margin: 0 0 18px;
+    border-block: 1px solid #244350;
+    background: #050810;
+  }
+  :where(.launch) .inspect > div {
+    flex: 1;
+    max-width: none;
+    text-align: start;
+    margin-right: 0;
+  }
+  :where(.launch) .studies .note {
+    display: block;
+  }
+  :where(.launch) .studies .bays {
+    gap: 20px;
+  }
+  :where(.launch) .bays a,
+  :where(.launch) .bays .scatter {
+    scroll-margin-top: 122px;
+  }
+  .launch .bays > article > div:last-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .launch .bays small {
+    margin: 0;
+    font-size: 13px;
+  }
+  .launch .model {
+    margin: 18px 0;
+  }
+  :where(.launch) .bays p {
+    margin: 10px 0 20px;
+  }
+}
+@media (max-width: 359px) {
+  :where(.launch) .inspect span {
+    font-size: 11px;
+  }
+  :where(.launch) .inspect {
+    gap: 8px;
+  }
+  :where(.launch) .runSource {
+    font-size: 11px;
+  }
+  :where(.launch) .readout {
+    font-size: 12px;
+  }
+  :where(.launch) .inspect strong {
+    font-size: 16px;
+  }
+}

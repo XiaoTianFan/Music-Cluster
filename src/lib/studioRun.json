@@ -1,0 +1,152 @@
+{
+  "/audio/Excerpt_Eric Clapton - Autumn Leaves.mp3": {
+    "x": 2.98586802,
+    "y": 0.19627452,
+    "group": 2,
+    "split": "train"
+  },
+  "/audio/Excerpt_B.B. King - The Thrill Is Gone.mp3": {
+    "x": 1.25231686,
+    "y": -1.6184118,
+    "group": 2,
+    "split": "train"
+  },
+  "/audio/Excerpt_Grover Washington, Jr.-Bill Withers - Just the Two of Us.mp3": {
+    "x": -2.98568321,
+    "y": -4.61891352,
+    "group": 3,
+    "split": "train"
+  },
+  "/audio/Excerpt_Richard Wagner - Ride of the Valkyries.mp3": {
+    "x": -0.86424177,
+    "y": 4.52036513,
+    "group": 1,
+    "split": "train"
+  },
+  "/audio/Excerpt_Mariya Takeuchi - Plastic Love.mp3": {
+    "x": 4.42378152,
+    "y": 0.73134098,
+    "group": 2,
+    "split": "train"
+  },
+  "/audio/Excerpt_Miki Matsubara - Stay With Me.mp3": {
+    "x": -2.00614829,
+    "y": -2.2474848,
+    "group": 3,
+    "split": "validation"
+  },
+  "/audio/Excerpt_Michael Jackson - Billie Jean.mp3": {
+    "x": 3.20420306,
+    "y": -2.28179747,
+    "group": 2,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Tatsuro Yamashita - Christmas Eve.mp3": {
+    "x": 2.13668995,
+    "y": 2.94859869,
+    "group": 1,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Frank Sinatra - Fly Me To The Moon.mp3": {
+    "x": -0.38776831,
+    "y": -1.88757712,
+    "group": 2,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Oscar Peterson - Tea For Two.mp3": {
+    "x": -1.02467719,
+    "y": -1.32639317,
+    "group": 3,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Yasuha - Flyday Chinatown.mp3": {
+    "x": 2.06029282,
+    "y": -2.23130747,
+    "group": 2,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Chopin - Nocturne op.9 No.2.mp3": {
+    "x": -4.86990461,
+    "y": 2.79640159,
+    "group": 3,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Stan Getz - The Girl From Ipanema.mp3": {
+    "x": 1.22159247,
+    "y": -1.74636509,
+    "group": 2,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Debussy - Clair De Lune.mp3": {
+    "x": -5.9839739,
+    "y": 0.82988934,
+    "group": 3,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Yes - Roundabout.mp3": {
+    "x": -0.08823726,
+    "y": -0.04908509,
+    "group": 2,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_King Crimson - The Court of the Crimson King.mp3": {
+    "x": 1.0828487,
+    "y": -0.07158413,
+    "group": 2,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Michael Jaskson - Beat It.mp3": {
+    "x": 3.76327256,
+    "y": 0.14485025,
+    "group": 2,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Tchaikovsky - Nutcracker March_Piano Solo.mp3": {
+    "x": -3.4312731,
+    "y": 0.4499999,
+    "group": 3,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Schubert-Liszt - Erlkoenig.mp3": {
+    "x": -1.88784093,
+    "y": 4.15620542,
+    "group": 1,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Queen - Bohemian Rhapsody.mp3": {
+    "x": -3.20666584,
+    "y": -3.95978525,
+    "group": 3,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_Dvorak - Symphony No. 9 (From the New World)_Movement 4.mp3": {
+    "x": 2.07858941,
+    "y": 1.95943835,
+    "group": 1,
+    "split": "unlabeled"
+  },
+  "/audio/Excerpt_The Beatles - Abbey Road_Come Together.mp3": {
+    "x": 1.13942668,
+    "y": -4.45379445,
+    "group": 2,
+    "split": "train"
+  },
+  "/audio/Excerpt_Rachmaninov - Symphony No. 2 Op. 27 III. Adagio Adagio.mp3": {
+    "x": 3.12026615,
+    "y": 4.76382729,
+    "group": 1,
+    "split": "validation"
+  },
+  "/audio/Excerpt_Genesis - Firth of Fifth.mp3": {
+    "x": 2.47557507,
+    "y": 0.45213714,
+    "group": 2,
+    "split": "train"
+  },
+  "/audio/Excerpt_Schubert - Piano Sonata_D845.mp3": {
+    "x": -4.20830887,
+    "y": 2.54317077,
+    "group": 3,
+    "split": "train"
+  }
+}

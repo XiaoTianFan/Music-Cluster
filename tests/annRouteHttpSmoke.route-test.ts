@@ -120,7 +120,7 @@ async function assertWorkerAssetsServed(baseUrl: string): Promise<void> {
   }
 }
 
-test('ANN route serves its client-page shell through Next dev', { timeout: 90000 }, async () => {
+test('Launch, Cluster and ANN serve separate routes through Next dev', { timeout: 300000 }, async () => {
   const port = await getOpenPort();
   const url = `http://${host}:${port}/ann`;
   const { child, getOutput } = startNextDev(port);
@@ -129,12 +129,28 @@ test('ANN route serves its client-page shell through Next dev', { timeout: 90000
     const { status, html } = await waitForAnnRoute(url, child, getOutput);
 
     assert.equal(status, 200);
-    assert.match(html, /MusicCluster - MIR with Unsupervised Music Clustering/);
+    assert.match(html, /<title>Neural Network Studio \| Music Cluster<\/title>/);
     assert.match(html, /Loading\.\.\./);
     assert.match(html, /src_app_ann_page_tsx/);
     assert.match(html, /ClientPageRoot/);
     assert.doesNotMatch(html, /Application error|Unhandled Runtime Error|nextjs-portal|__nextjs_original-stack-frames/i);
     await assertWorkerAssetsServed(url);
+
+    const welcome = await fetch(new URL('/', url));
+    assert.equal(welcome.status, 200);
+    const landing = await welcome.text();
+    assert.match(landing, /id="overview"/);
+    assert.match(landing, /id="demo"/);
+    assert.match(landing, /id="film"/);
+    assert.match(landing, /href="\/cluster"/);
+    assert.match(landing, /href="\/ann"/);
+    assert.doesNotMatch(landing, /data-ann-layout-wrapper|data-cluster-shell/);
+
+    const cluster = await fetch(new URL('/cluster', url));
+    assert.equal(cluster.status, 200);
+    const workspace = await cluster.text();
+    assert.match(workspace, /<title>Cluster Studio \| Music Cluster<\/title>/);
+    assert.doesNotMatch(workspace, /id="demo"|Application error|Unhandled Runtime Error/i);
   } finally {
     await stopNextDev(child);
   }

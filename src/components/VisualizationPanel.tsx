@@ -1,6 +1,6 @@
 import React, { useMemo, useState, ChangeEvent, useEffect } from 'react';
 import Plot from 'react-plotly.js';
-import { Song, Features, KmeansAssignments } from '@/app/page'; // Assuming types are exported from page
+import type { Song, Features, KmeansAssignments } from '@/types/cluster';
 import BasePanel from './ui/BasePanel'; // <-- Import BasePanel
 
 // --- Helper Types (from page.tsx, ensure they are exported or redefine here) ---

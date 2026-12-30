@@ -107,7 +107,7 @@ type RouteState = {
   hasPreparedMixedMatrixLog: boolean;
   hasProcessingStartedLog: boolean;
   hasProcessingCompleteLog: boolean;
-  hasReductionStartedLog: boolean;
+  hasUmapReductionStartedLog: boolean;
   hasPcaReductionStartedLog: boolean;
   hasReductionCompleteLog: boolean;
   hasStaleProcessErrorLog: boolean;
@@ -594,13 +594,15 @@ function summarizeActivationPaint(image: PngImage): ActivationPaintSummary {
 }
 
 async function captureActivationPaintSummary(client: CdpClient, sessionId: string): Promise<ActivationPaintSummary> {
+  // The workspace keeps inactive tabs and both network renderers mounted.
+  // A hidden SVG still has non-zero bounding boxes. Select the SVG view
+  // before sampling its actual colors on the screen.
+  await clickButtonByText(client, sessionId, 'Model Inspection');
+  await clickButtonByText(client, sessionId, '2D');
   await client.send('Runtime.evaluate', {
-    expression: `(() => {
-      const node = document.querySelector('[data-ann-network-node-active="true"]');
-      node?.scrollIntoView({ block: 'center', inline: 'center' });
-    })()`,
+    expression: `new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))`,
+    awaitPromise: true,
   }, 30000, sessionId);
-  await delay(100);
 
   const rect = await evaluateInPage<{
     x: number;
@@ -609,7 +611,9 @@ async function captureActivationPaintSummary(client: CdpClient, sessionId: strin
     height: number;
     activeNodeCount: number;
   }>(client, sessionId, `(() => {
-    const nodes = Array.from(document.querySelectorAll('[data-ann-network-node-active="true"]'));
+    const graph = document.querySelector('#ann-workspace-page-model[aria-hidden="false"] [data-ann-network-view="2d"]');
+    if (!graph || getComputedStyle(graph).visibility !== 'visible') throw new Error('2D network inspection is not visible.');
+    const nodes = Array.from(graph.querySelectorAll('[data-ann-network-node-active="true"]'));
     const rects = nodes
       .map(node => node.getBoundingClientRect())
       .filter(rect => rect.width > 0 && rect.height > 0);
@@ -668,7 +672,7 @@ function routeStateExpression(): string {
       hasFrameworkError: /Application error|Unhandled Runtime Error/i.test(text),
       hasInitializingOverlay: text.includes('Please wait, loading necessary components.'),
       hasHeader: text.includes('Music Classification (ANN)'),
-      hasReadyStatus: /\\bReady\\b/.test(text),
+      hasReadyStatus: document.querySelector('[data-ann-process-status]')?.textContent?.trim() === 'Ready',
       hasLabelEditor: !!document.querySelector('input[placeholder="New Label Name..."]'),
       hasUnassignedSongs: text.includes('Unassigned Songs'),
       hasFeatureExtraction: text.includes('1. Feature Extraction'),
@@ -718,7 +722,7 @@ function routeStateExpression(): string {
       hasProcessingCompleteLog:
         text.includes('Data processing complete. New dimensions: 1') ||
         text.includes('Data processing complete. New dimensions: 2'),
-      hasReductionStartedLog: text.includes('Starting dimensionality reduction using umap to 2 dimensions...'),
+      hasUmapReductionStartedLog: text.includes('Starting dimensionality reduction using umap to 2 dimensions...'),
       hasPcaReductionStartedLog: text.includes('Starting dimensionality reduction using pca to 2 dimensions...'),
       hasReductionCompleteLog: text.includes('Dimensionality reduction complete.'),
       hasStaleProcessErrorLog: text.includes('stale process should be ignored'),
@@ -726,7 +730,7 @@ function routeStateExpression(): string {
       hasRawTrainingInputLog: text.includes('Using raw/unprocessed data for training.'),
       hasProcessedTrainingInputLog: text.includes('Using processed data for training.'),
       hasReducedTrainingInputLog: text.includes('Using reduced data for training.'),
-      hasTrainingStartedLog: text.includes('Starting training with 4 labeled songs across 2 classes...'),
+      hasTrainingStartedLog: text.includes('[ANN Train][Automatic] Starting 1-hidden-layer network | 4 songs, 2 labels,'),
       hasTrainingCompleteLog: text.includes('Training complete. Final Test Accuracy: 87.50%'),
       hasTrainingSummary: text.includes('Training summary') && text.includes('processed / 1 dims') && text.includes('4 songs / 2 labels') && text.includes('87.5%'),
       hasRawTrainingSummary: text.includes('Training summary') && text.includes('raw / 1 dims') && text.includes('4 songs / 2 labels') && text.includes('87.5%'),
@@ -753,8 +757,8 @@ function routeStateExpression(): string {
         !!document.querySelector('[data-ann-network-output-label="${trainingLabelB}"]'),
       hasStaleTrainingErrorLog: text.includes('stale training should be ignored'),
       hasProcessedInferenceInputLog: text.includes('Using processed data for inference.'),
-      hasInferenceStartedLog: text.includes('Starting inference on 25 songs...'),
-      hasDatasetInferenceCompleteLog: text.includes('Dataset inference complete.'),
+      hasInferenceStartedLog: text.includes('[ANN Infer][Dataset] Starting inference on 25 songs using processed inputs (1 dimensions).'),
+      hasDatasetInferenceCompleteLog: text.includes('[ANN Infer][Dataset] Complete | 25 predictions'),
       hasDatasetEvaluation: text.includes('Dataset evaluation') && text.includes('4/4'),
       hasDatasetEvaluationPerfectAccuracy: text.includes('Dataset evaluation') && text.includes('100.0%'),
       hasDatasetEvaluationConfidenceSummary:
@@ -800,7 +804,7 @@ function routeStateExpression(): string {
       hasStaleInferenceErrorLog: text.includes('stale inference should be ignored'),
       hasInferenceFileName: text.includes('File: ${inferenceFileName}'),
       hasRealInferenceFileName: text.includes('File: ${realInferenceFileName}'),
-      hasUploadedInferenceCompleteLog: text.includes('Uploaded inference complete.'),
+      hasUploadedInferenceCompleteLog: text.includes('[ANN Infer][Uploaded] Complete | predicted ${trainingLabelA} with 92.0% confidence.'),
       hasUploadedPrediction: text.includes('Uploaded prediction: ${trainingLabelA}'),
       hasUploadedPredictionConfidence: text.includes('Uploaded prediction: ${trainingLabelA}') && text.includes('92.0%'),
       hasStaleTransformErrorLog: text.includes('stale transform should be ignored'),
@@ -1610,7 +1614,7 @@ async function runHydrationRouteSmoke(chromePath: string, url: string): Promise<
       !state.hasFrameworkError
     ), 'hydrated ANN route with workers ready');
 
-    assert.equal(hydrated.title, 'MusicCluster - MIR with Unsupervised Music Clustering');
+    assert.equal(hydrated.title, 'Neural Network Studio | Music Cluster');
     assert.equal(hydrated.href, url);
     assert.equal(hydrated.trainButtonDisabled, true, 'Train should stay disabled until labels and features are ready.');
     assert.equal(hydrated.createButtonDisabled, true, 'Create should start disabled until a label name is entered.');
@@ -1971,11 +1975,12 @@ async function runProcessReduceRouteSmoke(chromePath: string, url: string): Prom
     assert.equal(reduceClick.disabledBeforeClick, false, 'Reduce Dimensions should be enabled after processing and reduction toggle.');
 
     const reduced = await waitForRouteState(client, sessionId, state => (
-      state.hasReductionStartedLog &&
+      state.hasPcaReductionStartedLog &&
+      !state.hasUmapReductionStartedLog &&
       state.hasReductionCompleteLog &&
       state.selectedDataStage === 'reduction' &&
       !state.hasStaleReductionErrorLog
-    ), 'dimensionality reduction completion to render and ignore stale reduction replies');
+    ), 'the selected PCA reduction to complete without falling back to UMAP or showing stale replies');
 
     const runtimeExceptions = client.events.filter(event => event.method === 'Runtime.exceptionThrown');
     assert.deepEqual(runtimeExceptions, [], `Process/reduce ANN route should not throw runtime exceptions: ${JSON.stringify(runtimeExceptions)}`);

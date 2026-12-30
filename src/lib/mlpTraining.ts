@@ -1,4 +1,5 @@
 export interface LabeledVectorPair {
+  sourceIndex: number;
   vector: number[];
   label: string;
 }
@@ -130,7 +131,7 @@ export function createStratifiedTrainValidationSplit(
   vectors.forEach((vector, index) => {
     const label = labels[index];
     const pairs = pairsByLabel.get(label) ?? [];
-    pairs.push({ vector, label });
+    pairs.push({ vector, label, sourceIndex: index });
     pairsByLabel.set(label, pairs);
   });
 

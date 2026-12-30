@@ -75,7 +75,7 @@ const LabelListComponent: React.FC<LabelListComponentProps> = ({
             ref={setNodeRef}
             data-ann-drop-list={listName}
             style={{ borderColor: isOver ? 'var(--accent-primary)' : LABEL_COLUMN_BORDER }}
-            className={`flex h-full min-h-0 w-80 min-w-80 flex-col rounded border p-2 transition-colors duration-150 ${
+            className={`flex h-full min-h-0 w-80 min-w-0 max-w-full shrink-0 flex-col rounded border p-2 transition-colors duration-150 ${
                 isOver ? 'bg-[var(--accent-primary)]/10' : ''
             } ${className}`}
         >
